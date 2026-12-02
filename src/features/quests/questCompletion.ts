@@ -84,6 +84,97 @@ export async function submitQuestPhoto(
   };
 }
 
+export interface QuestVerificationConfig {
+  aiVerificationEnabled: boolean;
+  verificationCriteria: string | null;
+}
+
+/**
+ * Loaded separately from the published Quest list so that the app keeps working
+ * even before the AI verification migration has been applied.
+ */
+export async function fetchQuestVerificationConfig(questDatabaseId: string): Promise<QuestVerificationConfig> {
+  const { data, error } = await supabase
+    .from("quests")
+    .select("ai_verification_enabled, verification_criteria")
+    .eq("id", questDatabaseId)
+    .maybeSingle();
+  if (error || !data) return { aiVerificationEnabled: false, verificationCriteria: null };
+  return {
+    aiVerificationEnabled: Boolean(data.ai_verification_enabled),
+    verificationCriteria: data.verification_criteria ?? null,
+  };
+}
+
+export type AiPhotoVerificationResult =
+  | { result: "PASS"; reason: string; confidence: number; xpAwarded: number; proofId: string }
+  | { result: "RETRY"; reason: string; retryTip: string; confidence: number; proofId: string };
+
+async function functionErrorMessage(error: unknown): Promise<string> {
+  const context = (error as { context?: unknown })?.context;
+  if (context instanceof Response) {
+    try {
+      const body = await context.clone().json();
+      if (body && typeof body.error === "string") return body.error;
+    } catch {
+      // Fall through to the generic message.
+    }
+  }
+  return error instanceof Error ? error.message : "AI photo check failed.";
+}
+
+/**
+ * Uploads the photo, then asks the verify-quest-photo Edge Function to check it
+ * against the admin-set criteria. PASS completes the Quest; RETRY keeps the
+ * Quest open and returns a tip for the next photo. Both results are stored in
+ * quest_proofs by the function.
+ */
+export async function submitQuestPhotoForAiCheck(
+  quest: SupabaseQuestCard,
+  file: File,
+): Promise<AiPhotoVerificationResult> {
+  validateProofPhoto(file);
+
+  const user = await ensureMvpUser();
+  const storagePath = `${user.id}/${quest.questId}/${crypto.randomUUID()}.${extensionFor(file)}`;
+  const { error: uploadError } = await supabase.storage
+    .from(PROOF_BUCKET)
+    .upload(storagePath, file, { contentType: file.type, upsert: false });
+  if (uploadError) throw new Error(`Photo upload failed: ${uploadError.message}`);
+
+  const { data, error } = await supabase.functions.invoke("verify-quest-photo", {
+    body: {
+      questId: quest.databaseId,
+      storagePath,
+      mimeType: file.type,
+      sizeBytes: file.size,
+    },
+  });
+
+  if (error || !data || (data.result !== "PASS" && data.result !== "RETRY")) {
+    // Nothing was recorded, so the uploaded object is not referenced by a proof.
+    await supabase.storage.from(PROOF_BUCKET).remove([storagePath]);
+    throw new Error(error ? await functionErrorMessage(error) : "AI photo check returned no result.");
+  }
+
+  if (data.result === "PASS") {
+    return {
+      result: "PASS",
+      reason: String(data.reason ?? ""),
+      confidence: Number(data.confidence ?? 0),
+      xpAwarded: Number(data.xpAwarded ?? 0),
+      proofId: String(data.proofId),
+    };
+  }
+  return {
+    result: "RETRY",
+    reason: String(data.reason ?? ""),
+    retryTip: String(data.retryTip ?? "Try again with a clearer photo."),
+    confidence: Number(data.confidence ?? 0),
+    proofId: String(data.proofId),
+  };
+}
+
 export interface MockQuestCompletionResult {
   mockQuestId: number;
   xpAwarded: number;

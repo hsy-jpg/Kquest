@@ -24,6 +24,7 @@ import Login from "./pages/Login";
 import JournalEntryPage from "./pages/JournalEntry";
 import PublicProfile from "./pages/PublicProfile";
 import NotFound from "./pages/NotFound";
+import Admin from "./pages/Admin";
 import Splash from "./components/Splash";
 import PersonalizationGate from "./components/PersonalizationGate";
 import { AuthProvider } from "./contexts/AuthContext";
@@ -31,7 +32,8 @@ import { AuthProvider } from "./contexts/AuthContext";
 const queryClient = new QueryClient();
 
 const App = () => {
-  const [showSplash, setShowSplash] = useState(true);
+  // The admin console skips the splash and onboarding shown to travelers.
+  const [showSplash, setShowSplash] = useState(() => !window.location.pathname.startsWith("/admin"));
   return (
   <QueryClientProvider client={queryClient}>
     <AuthProvider>
@@ -41,35 +43,40 @@ const App = () => {
         {showSplash && <Splash onDone={() => setShowSplash(false)} />}
         <BrowserRouter>
           <PersonalizationGate ready={!showSplash} />
-          <MobileLayout>
-            <Routes>
-              <Route path="/" element={<Index />} />
-              <Route path="/quests" element={<Quests />} />
-              <Route path="/explore" element={<Explore />} />
-              <Route path="/community" element={<Community />} />
-              <Route path="/community/chat" element={<GroupChat />} />
-              <Route path="/community/chat/:groupId" element={<GroupChat />} />
-              <Route path="/community/groups" element={<JoinGroup />} />
-              <Route path="/community/invite" element={<InviteFriends />} />
-              <Route path="/profile" element={<Profile />} />
-              <Route path="/login" element={<Login />} />
-              <Route path="/journal/:id" element={<JournalEntryPage />} />
-              <Route path="/traveler/:userId" element={<PublicProfile />} />
-              <Route path="/quest/:id" element={<QuestDetail />} />
-              <Route path="/quest-route/:id" element={<QuestRouteDetail />} />
-              <Route path="/games" element={<GameZone />} />
-              <Route path="/games/:id" element={<GamePlay />} />
-              <Route path="/quest/:id/play" element={<QuestPlay />} />
-              <Route path="/quest/:id/verify" element={<PhotoVerify />} />
-              <Route path="/quest/:id/review" element={<QuestReview />} />
-              <Route path="*" element={<NotFound />} />
-            </Routes>
-          </MobileLayout>
+          <Routes>
+            <Route path="/admin/*" element={<Admin />} />
+            <Route path="*" element={<MobileLayout><AppRoutes /></MobileLayout>} />
+          </Routes>
         </BrowserRouter>
       </TooltipProvider>
     </AuthProvider>
   </QueryClientProvider>
   );
 };
+
+const AppRoutes = () => (
+  <Routes>
+    <Route path="/" element={<Index />} />
+    <Route path="/quests" element={<Quests />} />
+    <Route path="/explore" element={<Explore />} />
+    <Route path="/community" element={<Community />} />
+    <Route path="/community/chat" element={<GroupChat />} />
+    <Route path="/community/chat/:groupId" element={<GroupChat />} />
+    <Route path="/community/groups" element={<JoinGroup />} />
+    <Route path="/community/invite" element={<InviteFriends />} />
+    <Route path="/profile" element={<Profile />} />
+    <Route path="/login" element={<Login />} />
+    <Route path="/journal/:id" element={<JournalEntryPage />} />
+    <Route path="/traveler/:userId" element={<PublicProfile />} />
+    <Route path="/quest/:id" element={<QuestDetail />} />
+    <Route path="/quest-route/:id" element={<QuestRouteDetail />} />
+    <Route path="/games" element={<GameZone />} />
+    <Route path="/games/:id" element={<GamePlay />} />
+    <Route path="/quest/:id/play" element={<QuestPlay />} />
+    <Route path="/quest/:id/verify" element={<PhotoVerify />} />
+    <Route path="/quest/:id/review" element={<QuestReview />} />
+    <Route path="*" element={<NotFound />} />
+  </Routes>
+);
 
 export default App;

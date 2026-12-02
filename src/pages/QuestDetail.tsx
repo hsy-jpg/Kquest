@@ -13,7 +13,7 @@ import {
 import SignTranslator from "@/components/SignTranslator";
 import { tigerPoseSrc, poseForQuest } from "@/lib/tigerPoses";
 import { usePublishedQuest } from "@/features/quests/usePublishedQuests";
-import { recordQuestView } from "@/features/quests/questEvents";
+import { recordQuestClick, recordQuestView, type QuestClickTarget } from "@/features/quests/questEvents";
 import { getMockQuestMapUrls } from "@/lib/questMapSearch";
 import SaveQuestButton from "@/components/SaveQuestButton";
 
@@ -46,6 +46,10 @@ const QuestDetail = () => {
       </div>
     );
   }
+
+  const trackClick = (target: QuestClickTarget) => {
+    if (publishedQuest) recordQuestClick(publishedQuest.databaseId, target);
+  };
 
   const mockMapUrls = mockQuest ? getMockQuestMapUrls(mockQuest) : null;
   const fallbackMapQuery = encodeURIComponent(`${quest.title} ${quest.location}`);
@@ -226,10 +230,10 @@ const QuestDetail = () => {
                 </AccordionTrigger>
                 <AccordionContent className="text-sm text-muted-foreground leading-relaxed pb-4">
                   <div className="grid grid-cols-2 gap-2">
-                    <a href={googleMapUrl} target="_blank" rel="noopener noreferrer" className="flex items-center justify-center gap-1.5 rounded-lg bg-primary px-3 py-2.5 text-xs font-bold text-primary-foreground">
+                    <a href={googleMapUrl} target="_blank" rel="noopener noreferrer" onClick={() => trackClick("MAP_GOOGLE")} className="flex items-center justify-center gap-1.5 rounded-lg bg-primary px-3 py-2.5 text-xs font-bold text-primary-foreground">
                       <Navigation size={14} /> Google Maps
                     </a>
-                    <a href={kakaoMapUrl} target="_blank" rel="noopener noreferrer" className="flex items-center justify-center gap-1.5 rounded-lg border border-border bg-card px-3 py-2.5 text-xs font-bold text-foreground">
+                    <a href={kakaoMapUrl} target="_blank" rel="noopener noreferrer" onClick={() => trackClick("MAP_KAKAO")} className="flex items-center justify-center gap-1.5 rounded-lg border border-border bg-card px-3 py-2.5 text-xs font-bold text-foreground">
                       <Navigation size={14} /> Kakao Map
                     </a>
                   </div>
@@ -271,7 +275,10 @@ const QuestDetail = () => {
         <Button
           className="w-full rounded-xl font-extrabold h-14 text-base shadow-lg"
           size="lg"
-          onClick={() => navigate(`/quest/${quest.id}/play`)}
+          onClick={() => {
+            trackClick("START_CTA");
+            navigate(`/quest/${quest.id}/play`);
+          }}
         >
           Start Quest 🚀
         </Button>

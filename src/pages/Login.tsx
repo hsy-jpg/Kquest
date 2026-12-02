@@ -46,7 +46,8 @@ const Login = () => {
     setSubmitting(true);
     try {
       await signIn(email, password);
-      navigate("/profile");
+      const next = searchParams.get("next");
+      navigate(next && next.startsWith("/") && !next.startsWith("//") ? next : "/profile");
     } catch (err) {
       setError(err instanceof Error ? err.message : "Could not log in.");
     } finally {
