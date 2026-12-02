@@ -1,5 +1,5 @@
 import { useCallback, useRef, useState } from "react";
-import { Search, Users, X, Plus, Minus, Locate, Layers } from "lucide-react";
+import { Search, Users, X, Plus, Minus, Locate, Layers, Store } from "lucide-react";
 import { useNavigate } from "react-router-dom";
 import { Button } from "@/components/ui/button";
 import { quests, type Quest } from "@/data/quests";
@@ -140,8 +140,19 @@ const Explore = () => {
 
   return (
     <div className="px-5 pt-6 pb-4">
-      <h1 className="text-2xl font-extrabold">Explore 🗺️</h1>
-      <p className="text-sm text-muted-foreground mt-1">Tap a pin to discover a quest</p>
+      <div className="flex items-start justify-between gap-3">
+        <div>
+          <h1 className="text-2xl font-extrabold">Explore 🗺️</h1>
+          <p className="text-sm text-muted-foreground mt-1">Tap a pin to discover a quest</p>
+        </div>
+        <button
+          type="button"
+          onClick={() => navigate("/stores")}
+          className="mt-1 flex shrink-0 items-center gap-1.5 rounded-full border border-primary/25 bg-card px-3 py-1.5 text-xs font-extrabold text-primary shadow-sm active:scale-95"
+        >
+          <Store size={14} /> Partner stores
+        </button>
+      </div>
 
       {/* Search */}
       <div className="mt-4 flex items-center gap-2 rounded-xl bg-card border border-border px-3 py-2.5 focus-within:border-primary focus-within:ring-2 focus-within:ring-primary/20 transition-colors">

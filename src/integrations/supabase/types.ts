@@ -494,6 +494,8 @@ export type Database = {
           contact_phone: string | null
           partnership_status: "PROSPECT" | "PILOT" | "PAID" | "PAUSED" | "ENDED"
           memo: string | null
+          benefit_title: string | null
+          benefit_detail: string | null
           report_token: string | null
           report_token_created_at: string | null
           created_at: string
@@ -512,6 +514,8 @@ export type Database = {
           contact_phone?: string | null
           partnership_status?: "PROSPECT" | "PILOT" | "PAID" | "PAUSED" | "ENDED"
           memo?: string | null
+          benefit_title?: string | null
+          benefit_detail?: string | null
         }
         Update: {
           name?: string
@@ -525,6 +529,8 @@ export type Database = {
           contact_phone?: string | null
           partnership_status?: "PROSPECT" | "PILOT" | "PAID" | "PAUSED" | "ENDED"
           memo?: string | null
+          benefit_title?: string | null
+          benefit_detail?: string | null
         }
         Relationships: []
       }
@@ -566,6 +572,22 @@ export type Database = {
       is_admin: {
         Args: Record<PropertyKey, never>
         Returns: boolean
+      }
+      list_partner_stores: {
+        Args: Record<PropertyKey, never>
+        Returns: {
+          id: string
+          name: string
+          category: "CAFE" | "RESTAURANT" | "MARKET" | "CRAFT" | "SHOP" | "OTHER"
+          region: string
+          district: string | null
+          address: string | null
+          latitude: number | null
+          longitude: number | null
+          benefit_title: string | null
+          benefit_detail: string | null
+          published_quest_count: number
+        }[]
       }
       record_quest_click: {
         Args: { p_quest_id: string; p_target: string }

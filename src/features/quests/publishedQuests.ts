@@ -28,6 +28,7 @@ const PUBLISHED_QUEST_SELECT = `
   proof_type,
   proof_requirement,
   completion_rule,
+  store_id,
   tour_places!quests_source_content_id_fkey (
     title,
     description,

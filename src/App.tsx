@@ -26,6 +26,8 @@ import PublicProfile from "./pages/PublicProfile";
 import NotFound from "./pages/NotFound";
 import Admin from "./pages/Admin";
 import StoreReport from "./pages/StoreReport";
+import PartnerStores from "./pages/PartnerStores";
+import PartnerStoreDetail from "./pages/PartnerStoreDetail";
 import Splash from "./components/Splash";
 import PersonalizationGate from "./components/PersonalizationGate";
 import { AuthProvider } from "./contexts/AuthContext";
@@ -77,6 +79,8 @@ const AppRoutes = () => (
     <Route path="/traveler/:userId" element={<PublicProfile />} />
     <Route path="/quest/:id" element={<QuestDetail />} />
     <Route path="/quest-route/:id" element={<QuestRouteDetail />} />
+    <Route path="/stores" element={<PartnerStores />} />
+    <Route path="/store/:id" element={<PartnerStoreDetail />} />
     <Route path="/games" element={<GameZone />} />
     <Route path="/games/:id" element={<GamePlay />} />
     <Route path="/quest/:id/play" element={<QuestPlay />} />

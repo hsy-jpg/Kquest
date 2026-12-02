@@ -36,6 +36,7 @@ export interface PublishedQuestRecord {
   proof_type?: "PHOTO" | "TEXT" | "CHOICE" | "CHECK" | "NONE" | null;
   proof_requirement?: string | null;
   completion_rule?: unknown;
+  store_id?: string | null;
   tour_places: {
     title: string;
     description: string | null;
@@ -108,6 +109,8 @@ export interface SupabaseQuestCard extends Quest {
     endAt: string | null;
   } | null;
   experienceDetails: QuestExperienceDetails;
+  /** Partner store this Quest is linked to, if any. */
+  storeId: string | null;
 }
 
 export type ActionType =
@@ -347,6 +350,7 @@ export function adaptPublishedQuest(record: PublishedQuestRecord): SupabaseQuest
     classificationConfidence: record.classification_confidence,
     latitude: record.latitude,
     longitude: record.longitude,
+    storeId: record.store_id ?? null,
     sourceModifiedTime: record.source_modified_time,
     region: record.region,
     district: record.district,
