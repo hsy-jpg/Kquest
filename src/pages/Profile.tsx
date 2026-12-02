@@ -1,11 +1,10 @@
 import { useRef, useState } from "react";
 import { useNavigate } from "react-router-dom";
-import { Award, Flame, MapPin, Zap, Camera, Users, Heart, Settings, PenLine, LogIn } from "lucide-react";
+import { Award, Flame, MapPin, Zap, Camera, Users, Heart, Settings, PenLine, LogIn, Shirt, ChevronRight } from "lucide-react";
 import { Progress } from "@/components/ui/progress";
 import { Tabs, TabsList, TabsTrigger, TabsContent } from "@/components/ui/tabs";
 import { Button } from "@/components/ui/button";
 import TigerAvatar from "@/components/TigerAvatar";
-import TigerWardrobe from "@/components/TigerWardrobe";
 import { useWardrobe } from "@/lib/wardrobe";
 import { useAuth } from "@/contexts/AuthContext";
 import { useProfile, useMyPhotos } from "@/features/profile/useProfile";
@@ -44,7 +43,7 @@ const mockJournalPosts = [
 const Profile = () => {
   const navigate = useNavigate();
   const { isAnonymous } = useAuth();
-  const { equippedItems } = useWardrobe();
+  const { equippedItems, unlocked } = useWardrobe();
   const { data: profileData } = useProfile();
   const { data: photos } = useMyPhotos();
   const { data: journalEntries } = useMyJournalEntries();
@@ -188,21 +187,27 @@ const Profile = () => {
         )}
       </div>
 
-      {/* Tiger Wardrobe */}
-      {isAnonymous ? (
-        <div className="mt-5 mx-5 rounded-2xl bg-card border border-border p-5 flex flex-col items-center text-center gap-3">
-          <TigerAvatar size={96} pose="wave" />
-          <p className="text-sm font-bold">Log in to unlock your Tiger Wardrobe</p>
-          <p className="text-xs text-muted-foreground -mt-1">
-            Items you earn from quests will be saved to your account once you log in.
+      {/* Tiger Room entry */}
+      <button
+        type="button"
+        onClick={() => navigate("/tiger")}
+        className="mt-5 mx-5 flex w-[calc(100%-2.5rem)] items-center gap-4 overflow-hidden rounded-2xl border border-border p-4 text-left shadow-sm transition-transform active:scale-[0.98]"
+        style={{ background: "var(--gradient-blossom)" }}
+      >
+        <TigerAvatar items={isAnonymous ? [] : equippedItems} size={84} pose="wardrobe" />
+        <div className="min-w-0 flex-1">
+          <p className="flex items-center gap-1.5 text-[11px] font-extrabold uppercase tracking-[0.16em] text-primary">
+            <Shirt size={13} /> Tiger Room
           </p>
-          <Button size="sm" className="rounded-lg text-xs h-8 px-4" onClick={() => navigate("/login")}>
-            Log In
-          </Button>
+          <p className="mt-0.5 font-black">Dress up your tiger</p>
+          <p className="mt-0.5 text-xs text-muted-foreground">
+            {isAnonymous
+              ? "Log in to keep the items you earn"
+              : `${unlocked.length} item${unlocked.length === 1 ? "" : "s"} collected · see what's left to find`}
+          </p>
         </div>
-      ) : (
-        <TigerWardrobe />
-      )}
+        <ChevronRight size={20} className="shrink-0 text-primary" />
+      </button>
 
       {/* Reward Stamp Chart */}
       <div className="mt-5 mx-5">

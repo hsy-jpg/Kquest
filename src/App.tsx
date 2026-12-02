@@ -28,6 +28,7 @@ import PublicProfile from "./pages/PublicProfile";
 import NotFound from "./pages/NotFound";
 import Admin from "./pages/Admin";
 import StoreReport from "./pages/StoreReport";
+import TigerRoom from "./pages/TigerRoom";
 import Splash from "./components/Splash";
 import PersonalizationGate from "./components/PersonalizationGate";
 import { AuthProvider } from "./contexts/AuthContext";
@@ -74,6 +75,7 @@ const AppRoutes = () => (
     <Route path="/community/groups" element={<JoinGroup />} />
     <Route path="/community/invite" element={<InviteFriends />} />
     <Route path="/profile" element={<Profile />} />
+    <Route path="/tiger" element={<TigerRoom />} />
     <Route path="/login" element={<Login />} />
     <Route path="/journal/:id" element={<JournalEntryPage />} />
     <Route path="/traveler/:userId" element={<PublicProfile />} />
