@@ -20,7 +20,9 @@ export default function StoreReportLinkDialog({ store, onClose }: Props) {
   const linkMutation = useMutation({
     mutationFn: (enabled: boolean) => setStoreReportLink(store!.id, enabled),
     onSuccess: (newToken) => {
-      toast.success(newToken ? "새 리포트 링크를 만들었습니다. 이전 링크는 더 이상 열리지 않습니다." : "리포트 링크를 껐습니다.");
+      if (!newToken) toast.success("리포트 링크를 껐습니다.");
+      else if (token) toast.success("새 리포트 링크로 바꿨습니다. 이전 링크는 더 이상 열리지 않습니다.");
+      else toast.success("리포트 링크를 만들었습니다.");
       void queryClient.invalidateQueries({ queryKey: ["admin", "stores"] });
     },
     onError: (error) => toast.error(error instanceof Error ? error.message : "처리에 실패했습니다."),
