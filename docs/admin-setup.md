@@ -3,9 +3,19 @@
 이 변경은 **DB 마이그레이션 → Edge Function 배포 → 관리자 등록 → 프론트 배포** 순서로 적용합니다.
 프론트를 먼저 배포해도 기존 기능은 동작하지만, 관리자 화면과 AI 인증은 DB 적용 전까지 쓸 수 없습니다.
 
+> **운영 DB(Kquest, ref `fvaxnyokxdzszsgludvz`) 적용 현황 (2026-12-02 확인)**
+> - [x] 마이그레이션 2개 적용 (`20261202074951`, `20261202084022`)
+> - [x] `verify-quest-photo` 배포 (JWT 검증 켜짐), AI 키 Secret 등록 확인
+> - [x] 관리자 1명 등록
+> - [x] 프론트 코드 main 병합 (#6)
+> - [ ] 실제 사용 테스트: 매장 등록 → AI 인증 퀘스트 설정 → 사진 PASS/RETRY → 리포트 CSV
+
 ## 1. DB 마이그레이션 적용
 
-`supabase/migrations/20261202074951_add_admin_stores_ai_photo_verification.sql`
+- `supabase/migrations/20261202074951_add_admin_stores_ai_photo_verification.sql` (본 기능)
+- `supabase/migrations/20261202084022_harden_views_and_definer_functions.sql` (보안 점검 후속 조치)
+
+운영 DB에는 둘 다 이미 적용돼 있으니 다시 실행하지 마세요.
 
 - Supabase CLI: `supabase db push`
 - 또는 Supabase 대시보드 → SQL Editor에 파일 내용을 붙여 넣고 실행
@@ -21,6 +31,7 @@
 | 인증 결과 | `quest_proofs`에 `verification_method`, `ai_result`(PASS/RETRY), `ai_confidence`, `ai_reason`, `ai_retry_tip`, `ai_model`, `criteria_snapshot` |
 | 관리자 함수 | `admin_save_quest`, `admin_set_quest_status`, `admin_quest_stats`, `admin_store_report` |
 | 보안 | AI 인증이 켜진 퀘스트는 기존 `submit_quest_photo`(업로드만 하면 통과)로 완료할 수 없음 |
+| 보안 보강(2번째 파일) | `journal_entries_with_counts` 뷰를 호출자 권한(security_invoker)으로 바꾸고 쓰기 권한 회수(이전에는 공개 키만으로 저널 글 수정·삭제 가능), `public_xp_totals` 쓰기 권한 회수, 로그인 안 한 호출자의 `is_admin()`·`handle_new_user()` 실행 권한 회수 |
 
 ## 2. Edge Function 배포
 
@@ -30,7 +41,7 @@ supabase functions deploy verify-quest-photo
 
 - 사진 판정에는 Gemini를 씁니다. Supabase 대시보드 → Edge Functions → Secrets에 `GEMINI_API_KEY`(Google AI Studio에서 발급)를 넣으세요. Lovable Cloud 프로젝트라면 `LOVABLE_API_KEY`로도 동작합니다.
 - 한 사용자당 AI 판정은 기본 10분에 5번까지입니다(`AI_VERIFY_MAX_ATTEMPTS`, `AI_VERIFY_WINDOW_MINUTES`로 조정).
-- 선택 설정: `AI_VERIFY_MODEL`(기본 `google/gemini-3-flash-preview`), `AI_VERIFY_MIN_CONFIDENCE`(기본 `0.6`)
+- 선택 설정: `AI_VERIFY_MODEL`(기본: `GEMINI_API_KEY`면 `gemini-2.5-flash`, `LOVABLE_API_KEY`면 `google/gemini-3-flash-preview`), `AI_VERIFY_MIN_CONFIDENCE`(기본 `0.6`)
 
 ## 3. 관리자 계정 등록
 
