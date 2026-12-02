@@ -16,6 +16,8 @@ import { usePublishedQuest } from "@/features/quests/usePublishedQuests";
 import { recordQuestClick, recordQuestView, type QuestClickTarget } from "@/features/quests/questEvents";
 import { getMockQuestMapUrls } from "@/lib/questMapSearch";
 import SaveQuestButton from "@/components/SaveQuestButton";
+import PartnerStoreCard from "@/components/PartnerStoreCard";
+import { usePartnerStore } from "@/features/stores/partnerStores";
 
 const QuestDetail = () => {
   const { id } = useParams();
@@ -25,6 +27,7 @@ const QuestDetail = () => {
   const quest = publishedQuest ?? mockQuest;
   const detail = mockQuest ? getQuestDetail(mockQuest.id) : null;
   const experienceDetail = publishedQuest?.experienceDetails ?? detail;
+  const { data: partnerStore } = usePartnerStore(publishedQuest?.storeId);
 
   useEffect(() => {
     if (!publishedQuest) return;
@@ -161,6 +164,8 @@ const QuestDetail = () => {
             <span className="font-bold text-sm">{quest.location}</span>
           </div>
         </div>
+
+        {partnerStore && <PartnerStoreCard store={partnerStore} variant="quest" />}
 
         {/* Quest Info Accordion */}
         {experienceDetail && (

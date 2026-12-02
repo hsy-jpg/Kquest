@@ -19,6 +19,8 @@ interface StoreForm {
   contactPhone: string;
   partnershipStatus: StoreRow["partnership_status"];
   memo: string;
+  benefitTitle: string;
+  benefitDetail: string;
 }
 
 function toForm(store: StoreRow | null): StoreForm {
@@ -34,6 +36,8 @@ function toForm(store: StoreRow | null): StoreForm {
     contactPhone: store?.contact_phone ?? "",
     partnershipStatus: store?.partnership_status ?? "PILOT",
     memo: store?.memo ?? "",
+    benefitTitle: store?.benefit_title ?? "",
+    benefitDetail: store?.benefit_detail ?? "",
   };
 }
 
@@ -82,6 +86,8 @@ export default function StoreEditorDialog({ open, store, saving, onClose, onSave
       contact_phone: form.contactPhone.trim() || null,
       partnership_status: form.partnershipStatus,
       memo: form.memo.trim() || null,
+      benefit_title: form.benefitTitle.trim() || null,
+      benefit_detail: form.benefitDetail.trim() || null,
     });
   };
 
@@ -90,7 +96,9 @@ export default function StoreEditorDialog({ open, store, saving, onClose, onSave
       <DialogContent className="max-h-[90vh] max-w-lg overflow-y-auto">
         <DialogHeader>
           <DialogTitle>{store ? "매장 수정" : "새 매장 등록"}</DialogTitle>
-          <DialogDescription>매장 정보는 관리자만 볼 수 있습니다. 퀘스트 편집 화면에서 이 매장을 연결하세요.</DialogDescription>
+          <DialogDescription>
+            제휴 상태가 시범·유료인 매장은 여행자 앱에 매장명·업종·주소·위치·혜택만 공개됩니다. 담당자·연락처·메모는 관리자만 볼 수 있습니다.
+          </DialogDescription>
         </DialogHeader>
 
         <div className="grid gap-4 sm:grid-cols-2">
@@ -149,7 +157,28 @@ export default function StoreEditorDialog({ open, store, saving, onClose, onSave
             <Input id="store-phone" value={form.contactPhone} onChange={(e) => update("contactPhone", e.target.value)} />
           </div>
           <div className="grid gap-1.5 sm:col-span-2">
-            <Label htmlFor="store-memo">메모</Label>
+            <Label htmlFor="store-benefit-title">여행자 혜택 (공개)</Label>
+            <Input
+              id="store-benefit-title"
+              value={form.benefitTitle}
+              maxLength={80}
+              placeholder="예: 10% off for K-Quest travelers"
+              onChange={(e) => update("benefitTitle", e.target.value)}
+            />
+          </div>
+          <div className="grid gap-1.5 sm:col-span-2">
+            <Label htmlFor="store-benefit-detail">혜택 받는 방법 (공개)</Label>
+            <Textarea
+              id="store-benefit-detail"
+              rows={2}
+              maxLength={500}
+              value={form.benefitDetail}
+              placeholder="예: Show your completed Quest screen to staff when ordering."
+              onChange={(e) => update("benefitDetail", e.target.value)}
+            />
+          </div>
+          <div className="grid gap-1.5 sm:col-span-2">
+            <Label htmlFor="store-memo">메모 (관리자 전용)</Label>
             <Textarea id="store-memo" rows={2} value={form.memo} onChange={(e) => update("memo", e.target.value)} />
           </div>
           {error && <p role="alert" className="text-sm text-destructive sm:col-span-2">{error}</p>}
