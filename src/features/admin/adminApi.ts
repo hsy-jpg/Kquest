@@ -225,3 +225,58 @@ export async function fetchStoreReport(period: PeriodKey): Promise<StoreReportRo
   if (error) fail("매장 리포트 조회", error);
   return data ?? [];
 }
+
+// ---------------------------------------------------------------------------
+// AI photo decision review
+// ---------------------------------------------------------------------------
+
+export type AiProofRow = Database["public"]["Functions"]["admin_list_ai_proofs"]["Returns"][number];
+export type ProofFilter = "NEEDS_REVIEW" | "RETRY" | "PASS" | "REVIEWED" | "ALL";
+export type ProofDecision = "APPROVED" | "KEPT_RETRY";
+
+export const PROOF_FILTER_OPTIONS: { value: ProofFilter; label: string }[] = [
+  { value: "NEEDS_REVIEW", label: "검토 필요" },
+  { value: "RETRY", label: "AI 재시도 전체" },
+  { value: "PASS", label: "AI 통과" },
+  { value: "REVIEWED", label: "검토 완료" },
+  { value: "ALL", label: "전체" },
+];
+
+const PROOF_BUCKET = "quest-proofs";
+
+export async function fetchAiProofs(filter: ProofFilter): Promise<AiProofRow[]> {
+  const { data, error } = await supabase.rpc("admin_list_ai_proofs", { p_filter: filter, p_limit: 200 });
+  if (error) fail("AI 판정 목록 조회", error);
+  return data ?? [];
+}
+
+export async function reviewAiProof(proofId: string, decision: ProofDecision, note: string): Promise<{ xpAwarded: number }> {
+  const { data, error } = await supabase.rpc("admin_review_ai_proof", {
+    p_proof_id: proofId,
+    p_decision: decision,
+    p_note: note.trim() || null,
+  });
+  if (error) fail("판정 검토 저장", error);
+  return { xpAwarded: Number(data?.[0]?.xp_awarded ?? 0) };
+}
+
+/** Short-lived link to a private proof photo (admins have read access to the bucket). */
+export async function proofPhotoUrl(storagePath: string): Promise<string> {
+  const { data, error } = await supabase.storage.from(PROOF_BUCKET).createSignedUrl(storagePath, 60 * 10);
+  if (error || !data?.signedUrl) fail("사진 불러오기", error);
+  return data.signedUrl;
+}
+
+// ---------------------------------------------------------------------------
+// Store owner report links
+// ---------------------------------------------------------------------------
+
+export async function setStoreReportLink(storeId: string, enabled: boolean): Promise<string | null> {
+  const { data, error } = await supabase.rpc("admin_set_store_report_link", { p_store_id: storeId, p_enabled: enabled });
+  if (error) fail(enabled ? "리포트 링크 만들기" : "리포트 링크 끄기", error);
+  return (data as string | null) ?? null;
+}
+
+export function storeReportUrl(token: string): string {
+  return `${window.location.origin}/store-report/${token}`;
+}

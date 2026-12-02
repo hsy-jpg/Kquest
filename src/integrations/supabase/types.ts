@@ -437,6 +437,8 @@ export type Database = {
           ai_retry_tip: string | null
           ai_model: string | null
           criteria_snapshot: string | null
+          admin_decision: "APPROVED" | "KEPT_RETRY" | null
+          reviewed_by: string | null
         }
         Insert: never
         Update: never
@@ -492,6 +494,8 @@ export type Database = {
           contact_phone: string | null
           partnership_status: "PROSPECT" | "PILOT" | "PAID" | "PAUSED" | "ENDED"
           memo: string | null
+          report_token: string | null
+          report_token_created_at: string | null
           created_at: string
           updated_at: string
         }
@@ -634,6 +638,40 @@ export type Database = {
           completion_rate: number | null
           last_activity_at: string | null
         }[]
+      }
+      admin_list_ai_proofs: {
+        Args: { p_filter?: string; p_limit?: number }
+        Returns: {
+          proof_id: string
+          submitted_at: string
+          quest_id: string
+          quest_title: string
+          store_name: string | null
+          user_id: string
+          user_display_name: string | null
+          storage_path: string
+          ai_result: "PASS" | "RETRY"
+          ai_confidence: number | null
+          ai_reason: string | null
+          ai_retry_tip: string | null
+          criteria_snapshot: string | null
+          admin_decision: "APPROVED" | "KEPT_RETRY" | null
+          reviewed_at: string | null
+          review_notes: string | null
+          user_quest_status: string | null
+        }[]
+      }
+      admin_review_ai_proof: {
+        Args: { p_proof_id: string; p_decision: string; p_note?: string | null }
+        Returns: { user_quest_status: string | null; xp_awarded: number }[]
+      }
+      admin_set_store_report_link: {
+        Args: { p_store_id: string; p_enabled: boolean }
+        Returns: string | null
+      }
+      store_report_by_token: {
+        Args: { p_token: string; p_from?: string | null }
+        Returns: Json
       }
       record_quest_view: {
         Args: { p_quest_id: string }

@@ -14,8 +14,10 @@
 
 - `supabase/migrations/20261202074951_add_admin_stores_ai_photo_verification.sql` (본 기능)
 - `supabase/migrations/20261202084022_harden_views_and_definer_functions.sql` (보안 점검 후속 조치)
+- `supabase/migrations/20261202085453_add_proof_review_and_store_report_links.sql` (AI 판정 검토, 점주 리포트 링크)
+- `supabase/migrations/20261202085951_pilot_ai_verification_market_quests.sql` (시장 퀘스트 26개 AI 인증 시범 적용, 데이터 변경)
 
-운영 DB에는 둘 다 이미 적용돼 있으니 다시 실행하지 마세요.
+운영 DB에는 모두 이미 적용돼 있으니 다시 실행하지 마세요.
 
 - Supabase CLI: `supabase db push`
 - 또는 Supabase 대시보드 → SQL Editor에 파일 내용을 붙여 넣고 실행
@@ -41,7 +43,8 @@ supabase functions deploy verify-quest-photo
 
 - 사진 판정에는 Gemini를 씁니다. Supabase 대시보드 → Edge Functions → Secrets에 `GEMINI_API_KEY`(Google AI Studio에서 발급)를 넣으세요. Lovable Cloud 프로젝트라면 `LOVABLE_API_KEY`로도 동작합니다.
 - 한 사용자당 AI 판정은 기본 10분에 5번까지입니다(`AI_VERIFY_MAX_ATTEMPTS`, `AI_VERIFY_WINDOW_MINUTES`로 조정).
-- 선택 설정: `AI_VERIFY_MODEL`(기본: `GEMINI_API_KEY`면 `gemini-2.5-flash`, `LOVABLE_API_KEY`면 `google/gemini-3-flash-preview`), `AI_VERIFY_MIN_CONFIDENCE`(기본 `0.6`)
+- `gemini-2.5-flash`는 새 Gemini API 키로는 쓸 수 없어(2026-12-02 404 확인) 기본 모델을 바꿨습니다. Gemini 3.5 이후 모델은 `temperature` 값을 받지 않으므로 요청에서 뺐습니다.
+- 선택 설정: `AI_VERIFY_MODEL`(기본: `GEMINI_API_KEY`면 `gemini-3.5-flash-lite`, `LOVABLE_API_KEY`면 `google/gemini-3-flash-preview`), `AI_VERIFY_MIN_CONFIDENCE`(기본 `0.6`)
 
 ## 3. 관리자 계정 등록
 
@@ -60,9 +63,10 @@ select id, '대표' from auth.users where email = '관리자이메일@example.co
 | 탭 | 할 수 있는 일 |
 |---|---|
 | 퀘스트 관리 | 퀘스트 등록·수정, 공개/비공개, 매장 연결, AI 인증 조건 설정 |
+| AI 판정 검토 | AI가 &lsquo;다시 찍기&rsquo;로 판정한 사진 보기, 사진 인정(완료 처리) 또는 AI 판단 유지. 검토할 건수가 탭에 숫자로 표시됨 |
 | 퀘스트 통계 | 퀘스트별 조회·클릭·시작·인증 완료·AI 통과/재시도 건수, 열 머리글 클릭으로 정렬, CSV |
 | 매장 리포트 | 매장별 합계 지표, 기간 선택, CSV 내려받기(엑셀에서 한글 깨짐 없음) |
-| 매장 관리 | 매장 등록·수정·삭제 |
+| 매장 관리 | 매장 등록·수정·삭제, 점주용 리포트 링크 만들기·바꾸기·끄기 |
 
 지표 정의
 
@@ -83,3 +87,25 @@ select id, '대표' from auth.users where email = '관리자이메일@example.co
 4. AI 서비스 오류가 나면 아무것도 기록하지 않고, 사용자에게 잠시 후 다시 시도하라고 안내합니다.
 
 통과 조건 작성 팁: 찍어야 할 대상을 구체적으로 쓰고(예: "떡볶이가 담긴 접시가 선명하게 보인다"), 얼굴이 나와야 하는 조건은 넣지 않습니다. 조건 문구는 사용자 화면에도 표시됩니다.
+
+## 6. AI 판정 검토
+
+- **검토 필요** 목록: AI가 RETRY로 판정했고, 아직 검토하지 않았고, 사용자가 그 뒤 다른 사진으로 완료하지도 않은 사진
+- **사진 인정**: AI 통과와 똑같이 퀘스트 완료, XP·연속 기록 반영. 되돌릴 수 없음. AI의 원래 판정(RETRY)은 통계에 그대로 남고, `admin_decision = APPROVED`로 따로 기록
+- **AI 판단 유지**: 목록에서 빠지고 사용자 퀘스트는 진행 중으로 남음
+- 사진은 비공개 버킷에 있으며 관리자만 10분짜리 임시 링크로 열람
+
+## 7. 점주용 리포트 링크
+
+1. 매장 관리 → 매장 행의 &lsquo;링크 만들기&rsquo;
+2. 만들어진 `https://kquest-rose.vercel.app/store-report/<32자리 코드>` 링크를 점주에게 전달
+3. 점주는 로그인 없이 기간별(7일·30일·전체) 조회·클릭·시작·인증 완료, 최근 8주 추이, 퀘스트별 성과를 봄
+4. 연락처·메모·다른 매장 정보는 보이지 않음
+5. 링크가 퍼졌으면 &lsquo;새 링크로 바꾸기&rsquo;(이전 링크 즉시 차단), 협약 종료 시 &lsquo;링크 끄기&rsquo;
+
+## 8. AI 인증 시범 적용 현황 (2026-12-02)
+
+- 공개된 전통시장 퀘스트(LOCAL_FOOD) 26개에 AI 인증 적용
+- 공통 통과 조건: 시장 입구·이름 간판, 안내 표지, 점포·통로·진열된 음식이나 물건이 선명하게 보이는 사진(얼굴 불필요)
+- AI는 사진 내용만 판단하며 촬영 위치(어느 시장인지)는 확인하지 못함
+- 퀘스트별로 퀘스트 관리 화면에서 끄거나 조건을 고칠 수 있음

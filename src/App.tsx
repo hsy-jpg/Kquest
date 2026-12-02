@@ -25,15 +25,21 @@ import JournalEntryPage from "./pages/JournalEntry";
 import PublicProfile from "./pages/PublicProfile";
 import NotFound from "./pages/NotFound";
 import Admin from "./pages/Admin";
+import StoreReport from "./pages/StoreReport";
 import Splash from "./components/Splash";
 import PersonalizationGate from "./components/PersonalizationGate";
 import { AuthProvider } from "./contexts/AuthContext";
 
 const queryClient = new QueryClient();
 
+/** Pages for operators and store owners, not travelers. */
+function isStaffPath(pathname: string): boolean {
+  return pathname.startsWith("/admin") || pathname.startsWith("/store-report/");
+}
+
 const App = () => {
-  // The admin console skips the splash and onboarding shown to travelers.
-  const [showSplash, setShowSplash] = useState(() => !window.location.pathname.startsWith("/admin"));
+  // The admin console and store-owner reports skip the splash and onboarding shown to travelers.
+  const [showSplash, setShowSplash] = useState(() => !isStaffPath(window.location.pathname));
   return (
   <QueryClientProvider client={queryClient}>
     <AuthProvider>
@@ -45,6 +51,7 @@ const App = () => {
           <PersonalizationGate ready={!showSplash} />
           <Routes>
             <Route path="/admin/*" element={<Admin />} />
+            <Route path="/store-report/:token" element={<StoreReport />} />
             <Route path="*" element={<MobileLayout><AppRoutes /></MobileLayout>} />
           </Routes>
         </BrowserRouter>

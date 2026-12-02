@@ -1,11 +1,12 @@
 import type { ReactNode } from "react";
 import { useQuery } from "@tanstack/react-query";
 import { Link } from "react-router-dom";
-import { BarChart3, ListChecks, ShieldAlert, Store, FileSpreadsheet } from "lucide-react";
+import { BarChart3, Camera, ListChecks, ShieldAlert, Store, FileSpreadsheet } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { useAuth } from "@/contexts/AuthContext";
-import { fetchIsAdmin } from "@/features/admin/adminApi";
+import { fetchAiProofs, fetchIsAdmin } from "@/features/admin/adminApi";
+import ProofReviewTab from "@/features/admin/ProofReviewTab";
 import QuestsTab from "@/features/admin/QuestsTab";
 import StatsTab from "@/features/admin/StatsTab";
 import StoreReportTab from "@/features/admin/StoreReportTab";
@@ -31,6 +32,12 @@ const Admin = () => {
     enabled: signedIn,
     retry: false,
   });
+  const reviewCountQuery = useQuery({
+    queryKey: ["admin", "ai-proofs", "NEEDS_REVIEW"],
+    queryFn: () => fetchAiProofs("NEEDS_REVIEW"),
+    enabled: adminQuery.data === true,
+  });
+  const reviewCount = reviewCountQuery.data?.length ?? 0;
 
   if (loading || (signedIn && adminQuery.isLoading)) {
     return <p className="p-10 text-center text-sm text-muted-foreground">권한 확인 중...</p>;
@@ -76,11 +83,18 @@ const Admin = () => {
         <Tabs defaultValue="quests">
           <TabsList className="mb-4 flex h-auto flex-wrap justify-start">
             <TabsTrigger value="quests" className="gap-1.5"><ListChecks size={15} /> 퀘스트 관리</TabsTrigger>
+            <TabsTrigger value="review" className="gap-1.5">
+              <Camera size={15} /> AI 판정 검토
+              {reviewCount > 0 && (
+                <span className="rounded-full bg-destructive px-1.5 text-[11px] font-bold leading-5 text-destructive-foreground">{reviewCount}</span>
+              )}
+            </TabsTrigger>
             <TabsTrigger value="stats" className="gap-1.5"><BarChart3 size={15} /> 퀘스트 통계</TabsTrigger>
             <TabsTrigger value="report" className="gap-1.5"><FileSpreadsheet size={15} /> 매장 리포트</TabsTrigger>
             <TabsTrigger value="stores" className="gap-1.5"><Store size={15} /> 매장 관리</TabsTrigger>
           </TabsList>
           <TabsContent value="quests"><QuestsTab /></TabsContent>
+          <TabsContent value="review"><ProofReviewTab /></TabsContent>
           <TabsContent value="stats"><StatsTab /></TabsContent>
           <TabsContent value="report"><StoreReportTab /></TabsContent>
           <TabsContent value="stores"><StoresTab /></TabsContent>
