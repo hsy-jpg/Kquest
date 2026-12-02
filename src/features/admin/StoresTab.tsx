@@ -1,0 +1,169 @@
+import { useState } from "react";
+import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
+import { Pencil, Plus, Trash2 } from "lucide-react";
+import { toast } from "@/components/ui/sonner";
+import {
+  AlertDialog,
+  AlertDialogAction,
+  AlertDialogCancel,
+  AlertDialogContent,
+  AlertDialogDescription,
+  AlertDialogFooter,
+  AlertDialogHeader,
+  AlertDialogTitle,
+} from "@/components/ui/alert-dialog";
+import { Button } from "@/components/ui/button";
+import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
+import StoreEditorDialog from "./StoreEditorDialog";
+import {
+  PARTNERSHIP_OPTIONS,
+  STORE_CATEGORY_OPTIONS,
+  deleteStore,
+  fetchStores,
+  labelOf,
+  saveStore,
+  type StoreInput,
+  type StoreRow,
+} from "./adminApi";
+
+export default function StoresTab() {
+  const queryClient = useQueryClient();
+  const storesQuery = useQuery({ queryKey: ["admin", "stores"], queryFn: fetchStores });
+  const [editorOpen, setEditorOpen] = useState(false);
+  const [editing, setEditing] = useState<StoreRow | null>(null);
+  const [deleting, setDeleting] = useState<StoreRow | null>(null);
+
+  const refresh = () => void queryClient.invalidateQueries({ queryKey: ["admin"] });
+
+  const saveMutation = useMutation({
+    mutationFn: (input: StoreInput) => saveStore(editing?.id ?? null, input),
+    onSuccess: () => {
+      toast.success("매장을 저장했습니다.");
+      setEditorOpen(false);
+      refresh();
+    },
+    onError: (error) => toast.error(error instanceof Error ? error.message : "저장에 실패했습니다."),
+  });
+
+  const deleteMutation = useMutation({
+    mutationFn: (id: string) => deleteStore(id),
+    onSuccess: () => {
+      toast.success("매장을 삭제했습니다. 연결된 퀘스트는 '연결 안 함'으로 바뀝니다.");
+      setDeleting(null);
+      refresh();
+    },
+    onError: (error) => toast.error(error instanceof Error ? error.message : "삭제에 실패했습니다."),
+  });
+
+  const stores = storesQuery.data ?? [];
+
+  return (
+    <div className="space-y-4">
+      <div className="flex items-center gap-2">
+        <span className="text-sm text-muted-foreground">매장 {stores.length}곳</span>
+        <Button
+          className="ml-auto gap-1"
+          onClick={() => {
+            setEditing(null);
+            setEditorOpen(true);
+          }}
+        >
+          <Plus size={16} /> 새 매장
+        </Button>
+      </div>
+
+      {storesQuery.isLoading ? (
+        <p className="text-sm text-muted-foreground">불러오는 중...</p>
+      ) : storesQuery.error ? (
+        <p className="text-sm text-destructive">{(storesQuery.error as Error).message}</p>
+      ) : (
+        <div className="rounded-xl border border-border bg-card">
+          <Table>
+            <TableHeader>
+              <TableRow>
+                <TableHead>매장명</TableHead>
+                <TableHead>업종</TableHead>
+                <TableHead>구</TableHead>
+                <TableHead>제휴 상태</TableHead>
+                <TableHead>담당자</TableHead>
+                <TableHead className="text-right">관리</TableHead>
+              </TableRow>
+            </TableHeader>
+            <TableBody>
+              {stores.length === 0 && (
+                <TableRow>
+                  <TableCell colSpan={6} className="py-8 text-center text-sm text-muted-foreground">아직 등록된 매장이 없습니다.</TableCell>
+                </TableRow>
+              )}
+              {stores.map((store) => (
+                <TableRow key={store.id}>
+                  <TableCell>
+                    <p className="font-semibold">{store.name}</p>
+                    {store.address && <p className="text-xs text-muted-foreground">{store.address}</p>}
+                  </TableCell>
+                  <TableCell className="text-sm">{labelOf(STORE_CATEGORY_OPTIONS, store.category)}</TableCell>
+                  <TableCell className="text-sm">{store.district ?? "-"}</TableCell>
+                  <TableCell className="text-sm">{labelOf(PARTNERSHIP_OPTIONS, store.partnership_status)}</TableCell>
+                  <TableCell className="text-sm">
+                    {[store.contact_name, store.contact_phone].filter(Boolean).join(" · ") || "-"}
+                  </TableCell>
+                  <TableCell>
+                    <div className="flex justify-end gap-1">
+                      <Button
+                        size="icon"
+                        variant="ghost"
+                        aria-label="수정"
+                        onClick={() => {
+                          setEditing(store);
+                          setEditorOpen(true);
+                        }}
+                      >
+                        <Pencil size={15} />
+                      </Button>
+                      <Button size="icon" variant="ghost" className="text-destructive" aria-label="삭제" onClick={() => setDeleting(store)}>
+                        <Trash2 size={15} />
+                      </Button>
+                    </div>
+                  </TableCell>
+                </TableRow>
+              ))}
+            </TableBody>
+          </Table>
+        </div>
+      )}
+
+      <StoreEditorDialog
+        open={editorOpen}
+        store={editing}
+        saving={saveMutation.isPending}
+        onClose={() => setEditorOpen(false)}
+        onSave={(input) => saveMutation.mutate(input)}
+      />
+
+      <AlertDialog open={Boolean(deleting)} onOpenChange={(open) => !open && setDeleting(null)}>
+        <AlertDialogContent>
+          <AlertDialogHeader>
+            <AlertDialogTitle>&lsquo;{deleting?.name}&rsquo; 매장을 삭제할까요?</AlertDialogTitle>
+            <AlertDialogDescription>
+              매장 정보가 삭제되고, 이 매장에 연결된 퀘스트는 연결이 해제됩니다. 퀘스트와 활동 기록은 남지만 매장 리포트에서는 빠집니다.
+              되돌릴 수 없습니다.
+            </AlertDialogDescription>
+          </AlertDialogHeader>
+          <AlertDialogFooter>
+            <AlertDialogCancel>취소</AlertDialogCancel>
+            <AlertDialogAction
+              className="bg-destructive text-destructive-foreground hover:bg-destructive/90"
+              disabled={deleteMutation.isPending}
+              onClick={(event) => {
+                event.preventDefault();
+                if (deleting) deleteMutation.mutate(deleting.id);
+              }}
+            >
+              삭제
+            </AlertDialogAction>
+          </AlertDialogFooter>
+        </AlertDialogContent>
+      </AlertDialog>
+    </div>
+  );
+}

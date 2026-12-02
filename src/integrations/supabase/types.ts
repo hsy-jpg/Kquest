@@ -39,10 +39,22 @@ export type Database = {
           published_at: string | null
           created_at: string
           updated_at: string
+          store_id: string | null
+          ai_verification_enabled: boolean
+          verification_criteria: string | null
+          origin: "PIPELINE" | "ADMIN"
+          created_by: string | null
         }
         Insert: never
         Update: never
         Relationships: [
+          {
+            foreignKeyName: "quests_store_id_fkey"
+            columns: ["store_id"]
+            isOneToOne: false
+            referencedRelation: "stores"
+            referencedColumns: ["id"]
+          },
           {
             foreignKeyName: "quests_source_content_id_fkey"
             columns: ["source_content_id"]
@@ -418,6 +430,13 @@ export type Database = {
           review_notes: string | null
           created_at: string
           updated_at: string
+          verification_method: "AUTO_UPLOAD" | "AI"
+          ai_result: "PASS" | "RETRY" | null
+          ai_confidence: number | null
+          ai_reason: string | null
+          ai_retry_tip: string | null
+          ai_model: string | null
+          criteria_snapshot: string | null
         }
         Insert: never
         Update: never
@@ -443,7 +462,8 @@ export type Database = {
           id: string
           user_id: string
           quest_id: string
-          event_type: "VIEW" | "START" | "COMPLETE"
+          event_type: "VIEW" | "START" | "COMPLETE" | "CLICK"
+          click_target: string | null
           created_at: string
         }
         Insert: never
@@ -457,6 +477,62 @@ export type Database = {
             referencedColumns: ["id"]
           },
         ]
+      }
+      stores: {
+        Row: {
+          id: string
+          name: string
+          category: "CAFE" | "RESTAURANT" | "MARKET" | "CRAFT" | "SHOP" | "OTHER"
+          region: string
+          district: string | null
+          address: string | null
+          latitude: number | null
+          longitude: number | null
+          contact_name: string | null
+          contact_phone: string | null
+          partnership_status: "PROSPECT" | "PILOT" | "PAID" | "PAUSED" | "ENDED"
+          memo: string | null
+          created_at: string
+          updated_at: string
+        }
+        Insert: {
+          id?: string
+          name: string
+          category?: "CAFE" | "RESTAURANT" | "MARKET" | "CRAFT" | "SHOP" | "OTHER"
+          region?: string
+          district?: string | null
+          address?: string | null
+          latitude?: number | null
+          longitude?: number | null
+          contact_name?: string | null
+          contact_phone?: string | null
+          partnership_status?: "PROSPECT" | "PILOT" | "PAID" | "PAUSED" | "ENDED"
+          memo?: string | null
+        }
+        Update: {
+          name?: string
+          category?: "CAFE" | "RESTAURANT" | "MARKET" | "CRAFT" | "SHOP" | "OTHER"
+          region?: string
+          district?: string | null
+          address?: string | null
+          latitude?: number | null
+          longitude?: number | null
+          contact_name?: string | null
+          contact_phone?: string | null
+          partnership_status?: "PROSPECT" | "PILOT" | "PAID" | "PAUSED" | "ENDED"
+          memo?: string | null
+        }
+        Relationships: []
+      }
+      admin_users: {
+        Row: {
+          user_id: string
+          note: string | null
+          created_at: string
+        }
+        Insert: never
+        Update: never
+        Relationships: []
       }
     }
     Views: {
@@ -483,6 +559,82 @@ export type Database = {
       }
     }
     Functions: {
+      is_admin: {
+        Args: Record<PropertyKey, never>
+        Returns: boolean
+      }
+      record_quest_click: {
+        Args: { p_quest_id: string; p_target: string }
+        Returns: { event_id: string; recorded: boolean }[]
+      }
+      admin_save_quest: {
+        Args: {
+          p_quest_id: string | null
+          p_title: string
+          p_description: string | null
+          p_quest_type: string
+          p_region: string
+          p_district: string | null
+          p_address: string | null
+          p_latitude: number | null
+          p_longitude: number | null
+          p_image: string | null
+          p_steps: Json
+          p_proof_requirement: string | null
+          p_ai_verification_enabled: boolean
+          p_verification_criteria: string | null
+          p_store_id: string | null
+        }
+        Returns: string
+      }
+      admin_set_quest_status: {
+        Args: { p_quest_id: string; p_status: string }
+        Returns: string
+      }
+      admin_quest_stats: {
+        Args: { p_from?: string | null; p_to?: string | null }
+        Returns: {
+          quest_id: string
+          quest_code: string
+          route_id: string
+          title: string
+          status: string
+          origin: string
+          region: string
+          district: string | null
+          store_id: string | null
+          store_name: string | null
+          ai_verification_enabled: boolean
+          views: number
+          unique_viewers: number
+          clicks: number
+          starts: number
+          completions: number
+          ai_pass: number
+          ai_retry: number
+          last_activity_at: string | null
+        }[]
+      }
+      admin_store_report: {
+        Args: { p_from?: string | null; p_to?: string | null }
+        Returns: {
+          store_id: string
+          store_name: string
+          category: string
+          district: string | null
+          partnership_status: string
+          linked_quests: number
+          published_quests: number
+          views: number
+          unique_visitors: number
+          clicks: number
+          starts: number
+          completions: number
+          ai_retry: number
+          completion_rate: number | null
+          last_activity_at: string | null
+        }[]
+      }
       record_quest_view: {
         Args: { p_quest_id: string }
         Returns: { event_id: string; recorded: boolean }[]

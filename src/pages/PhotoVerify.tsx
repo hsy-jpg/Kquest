@@ -1,16 +1,22 @@
 import { useState, useRef, useMemo, useEffect } from "react";
 import { useParams, useNavigate } from "react-router-dom";
-import { useQueryClient } from "@tanstack/react-query";
-import { ArrowLeft, Camera, RotateCcw, Send, Zap, Share2, PenLine } from "lucide-react";
+import { useQuery, useQueryClient } from "@tanstack/react-query";
+import { ArrowLeft, Camera, RotateCcw, Send, Zap, Share2, PenLine, Sparkles, AlertCircle } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { quests, type Quest } from "@/data/quests";
 import tigerMascot from "@/assets/tiger-cheer.png";
 import { usePublishedQuest } from "@/features/quests/usePublishedQuests";
-import { markQuestInProgress, submitMockQuestPhoto, submitQuestPhoto } from "@/features/quests/questCompletion";
+import {
+  fetchQuestVerificationConfig,
+  markQuestInProgress,
+  submitMockQuestPhoto,
+  submitQuestPhoto,
+  submitQuestPhotoForAiCheck,
+} from "@/features/quests/questCompletion";
 import { getItemForQuest, type WardrobeItem } from "@/data/items";
 import ItemUnlock from "@/components/ItemUnlock";
 
-type Stage = "upload" | "preview" | "item" | "complete";
+type Stage = "upload" | "preview" | "retry" | "item" | "complete";
 
 const PhotoVerify = () => {
   const { id } = useParams();
@@ -19,6 +25,13 @@ const PhotoVerify = () => {
   const mockQuest = quests.find((q) => q.id === Number(id));
   const { data: publishedQuest, isLoading } = usePublishedQuest(id);
   const quest = publishedQuest ?? mockQuest;
+  const { data: verification, isLoading: verificationLoading } = useQuery({
+    queryKey: ["quest-verification", publishedQuest?.databaseId],
+    queryFn: () => fetchQuestVerificationConfig(publishedQuest!.databaseId),
+    enabled: Boolean(publishedQuest),
+    staleTime: 60 * 1000,
+  });
+  const aiCheck = Boolean(publishedQuest && verification?.aiVerificationEnabled);
   const fileInputRef = useRef<HTMLInputElement>(null);
   const [stage, setStage] = useState<Stage>("upload");
   const [photoUrl, setPhotoUrl] = useState<string | null>(null);
@@ -26,6 +39,7 @@ const PhotoVerify = () => {
   const [submitError, setSubmitError] = useState<string | null>(null);
   const [submitting, setSubmitting] = useState(false);
   const [rewardItem, setRewardItem] = useState<WardrobeItem | null>(null);
+  const [aiFeedback, setAiFeedback] = useState<{ reason: string; retryTip: string } | null>(null);
 
   useEffect(() => {
     if (!publishedQuest) return;
@@ -62,6 +76,7 @@ const PhotoVerify = () => {
     setPhotoUrl(null);
     setPhotoFile(null);
     setSubmitError(null);
+    setAiFeedback(null);
     setStage("upload");
     if (fileInputRef.current) fileInputRef.current.value = "";
   };
@@ -71,7 +86,14 @@ const PhotoVerify = () => {
     setSubmitting(true);
     setSubmitError(null);
     try {
-      if (publishedQuest) {
+      if (publishedQuest && aiCheck) {
+        const verdict = await submitQuestPhotoForAiCheck(publishedQuest, photoFile);
+        if (verdict.result === "RETRY") {
+          setAiFeedback({ reason: verdict.reason, retryTip: verdict.retryTip });
+          setStage("retry");
+          return;
+        }
+      } else if (publishedQuest) {
         await submitQuestPhoto(publishedQuest, photoFile);
       } else if (mockQuest) {
         await submitMockQuestPhoto(mockQuest.id, photoFile);
@@ -96,6 +118,49 @@ const PhotoVerify = () => {
     return <MissionComplete quest={quest} photoUrl={photoUrl} navigate={navigate} />;
   }
 
+  // AI asked for another photo
+  if (stage === "retry" && aiFeedback) {
+    return (
+      <div className="flex flex-col min-h-full">
+        <div className="px-5 pt-4 pb-3 border-b border-border bg-card">
+          <div className="flex items-center justify-between">
+            <button
+              onClick={handleRetake}
+              className="flex items-center gap-1 text-sm font-bold text-muted-foreground active:opacity-70"
+            >
+              <ArrowLeft size={18} /> Back
+            </button>
+            <span className="font-bold text-sm">Try Again</span>
+            <div className="w-14" />
+          </div>
+        </div>
+
+        <div className="flex-1 flex flex-col items-center px-5 py-6">
+          {photoUrl && (
+            <div className="w-full max-w-sm rounded-2xl overflow-hidden border border-border opacity-80">
+              <img src={photoUrl} alt="Your photo" className="w-full aspect-[4/3] object-cover" />
+            </div>
+          )}
+          <div role="status" className="mt-5 w-full max-w-sm rounded-2xl border border-destructive/30 bg-destructive/5 p-4">
+            <p className="flex items-center gap-2 text-sm font-extrabold text-destructive">
+              <AlertCircle size={16} /> Almost there! This photo didn't pass yet.
+            </p>
+            {aiFeedback.reason && <p className="mt-2 text-sm text-foreground">{aiFeedback.reason}</p>}
+            <p className="mt-3 text-xs font-bold uppercase tracking-wide text-muted-foreground">Tip for your next photo</p>
+            <p className="mt-1 text-sm text-foreground">{aiFeedback.retryTip}</p>
+          </div>
+        </div>
+
+        <div className="sticky bottom-0 bg-background/90 backdrop-blur-md border-t border-border px-5 py-4">
+          <Button className="w-full rounded-xl font-extrabold h-14 text-base shadow-lg gap-2" onClick={handleRetake}>
+            <Camera size={18} />
+            Take Another Photo
+          </Button>
+        </div>
+      </div>
+    );
+  }
+
   // Preview stage
   if (stage === "preview" && photoUrl) {
     return (
@@ -118,16 +183,21 @@ const PhotoVerify = () => {
             <img src={photoUrl} alt="Your photo" className="w-full aspect-[4/3] object-cover" />
           </div>
           <p className="text-sm text-muted-foreground mt-4">Does this look good?</p>
+          {aiCheck && (
+            <p className="mt-2 flex items-center gap-1.5 text-xs text-muted-foreground">
+              <Sparkles size={14} className="text-primary" /> AI will check this photo before the Quest is completed.
+            </p>
+          )}
         </div>
 
         <div className="sticky bottom-0 bg-background/90 backdrop-blur-md border-t border-border px-5 py-4 space-y-3">
           <Button
             className="w-full rounded-xl font-extrabold h-14 text-base shadow-lg gap-2"
             onClick={handleSubmit}
-            disabled={submitting}
+            disabled={submitting || verificationLoading}
           >
             <Send size={18} />
-            {submitting ? "Submitting..." : "Submit Photo"}
+            {submitting ? (aiCheck ? "AI is checking your photo..." : "Submitting...") : "Submit Photo"}
           </Button>
           {submitError && <p role="alert" className="text-xs text-destructive text-center">{submitError}</p>}
           <Button
@@ -187,6 +257,14 @@ const PhotoVerify = () => {
           <p className="text-xs text-muted-foreground leading-relaxed">
             {publishedQuest?.proofRequirement ?? quest.mission}
           </p>
+          {aiCheck && verification?.verificationCriteria && (
+            <div className="mt-4 rounded-xl border border-primary/20 bg-primary/5 px-3 py-2.5 text-left">
+              <p className="flex items-center gap-1.5 text-xs font-bold text-primary">
+                <Sparkles size={14} /> AI photo check
+              </p>
+              <p className="mt-1 text-xs text-muted-foreground leading-relaxed">{verification.verificationCriteria}</p>
+            </div>
+          )}
         </div>
       </div>
     </div>
