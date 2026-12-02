@@ -145,7 +145,9 @@ export default function QuestEditorDialog({ open, quest, stores, saving, onClose
         <DialogHeader>
           <DialogTitle>{quest ? "퀘스트 수정" : "새 퀘스트 등록"}</DialogTitle>
           <DialogDescription>
-            저장하면 임시저장 상태로 보관됩니다. 목록에서 &lsquo;공개&rsquo;를 눌러야 사용자에게 보입니다.
+            {quest
+              ? "저장하면 바로 반영되며, 공개 상태는 그대로 유지됩니다."
+              : "새 퀘스트는 임시저장 상태로 만들어집니다. 목록에서 ‘공개’를 눌러야 사용자에게 보입니다."}
             {quest?.origin === "PIPELINE" && " 관광공사 데이터로 만든 퀘스트는 장소 원본 정보는 바뀌지 않고 퀘스트 내용만 수정됩니다."}
           </DialogDescription>
         </DialogHeader>

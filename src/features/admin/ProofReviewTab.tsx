@@ -62,7 +62,8 @@ function ProofCard({ row, onDecide }: { row: AiProofRow; onDecide: (row: AiProof
 
   return (
     <div className="grid gap-4 rounded-xl border border-border bg-card p-4 sm:grid-cols-[180px_1fr]">
-      <ProofPhoto path={row.storage_path} />
+      {/* Capped on narrow screens so the decision buttons stay in view. */}
+      <div className="w-full max-w-[220px] sm:max-w-none"><ProofPhoto path={row.storage_path} /></div>
       <div className="min-w-0 space-y-2 text-sm">
         <div className="flex flex-wrap items-center gap-2">
           {decisionBadge(row)}

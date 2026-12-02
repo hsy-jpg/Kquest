@@ -10,8 +10,10 @@ export interface CsvColumn<T> {
 function csvCell(value: string | number | null | undefined): string {
   if (value === null || value === undefined) return "";
   const text = String(value);
-  // Prevent spreadsheet formula injection from store or Quest names.
-  const safe = /^[=+\-@\t\r]/.test(text) ? `'${text}` : text;
+  // Prevent spreadsheet formula injection from store or Quest names. Numbers and
+  // the lone "-" placeholder for an empty value are safe and stay as they are.
+  const needsGuard = typeof value !== "number" && text !== "-" && /^[=+\-@\t\r]/.test(text);
+  const safe = needsGuard ? `'${text}` : text;
   return /[",\n\r]/.test(safe) ? `"${safe.replace(/"/g, '""')}"` : safe;
 }
 
