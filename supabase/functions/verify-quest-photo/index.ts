@@ -11,7 +11,7 @@
 //                     endpoint (https://ai.google.dev/gemini-api/docs/openai). Preferred.
 //   LOVABLE_API_KEY - Lovable AI Gateway key (only exists on Lovable Cloud projects).
 // Provided by Supabase: SUPABASE_URL, SUPABASE_ANON_KEY, SUPABASE_SERVICE_ROLE_KEY.
-// Optional: AI_VERIFY_MODEL (default gemini-2.5-flash with GEMINI_API_KEY,
+// Optional: AI_VERIFY_MODEL (default gemini-3.5-flash-lite with GEMINI_API_KEY,
 //           google/gemini-3-flash-preview with LOVABLE_API_KEY),
 //           AI_VERIFY_MIN_CONFIDENCE (default 0.6).
 
@@ -33,7 +33,8 @@ const PROVIDER = GEMINI_API_KEY
     url: "https://generativelanguage.googleapis.com/v1beta/openai/chat/completions",
     headers: (key: string): Record<string, string> => ({ Authorization: `Bearer ${key}` }),
     key: GEMINI_API_KEY,
-    defaultModel: "gemini-2.5-flash",
+    // gemini-2.5-flash is closed to new Gemini API keys (404 on 2026-12-02).
+    defaultModel: "gemini-3.5-flash-lite",
   }
   : {
     url: "https://ai.gateway.lovable.dev/v1/chat/completions",
@@ -117,7 +118,7 @@ async function askModel(apiKey: string, criteria: string, questTitle: string, re
     headers: { "Content-Type": "application/json", ...PROVIDER.headers(apiKey) },
     body: JSON.stringify({
       model: MODEL,
-      temperature: 0,
+      // No temperature: Gemini 3.5+ models reject the deprecated sampling parameters.
       messages: [
         { role: "system", content: system },
         {

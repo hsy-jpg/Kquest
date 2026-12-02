@@ -7,7 +7,8 @@ const PersonalizationGate = ({ ready }: { ready: boolean }) => {
   const navigate = useNavigate();
   const { pathname } = useLocation();
   const [show, setShow] = useState(false);
-  const isAdmin = pathname.startsWith("/admin");
+  // Operators (/admin) and store owners (/store-report) never see traveler onboarding.
+  const isAdmin = pathname.startsWith("/admin") || pathname.startsWith("/store-report/");
 
   useEffect(() => {
     if (ready && !isAdmin && !loadPrefs()) setShow(true);

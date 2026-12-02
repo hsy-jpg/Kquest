@@ -1,6 +1,6 @@
 import { useState } from "react";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
-import { Pencil, Plus, Trash2 } from "lucide-react";
+import { Link2, Pencil, Plus, Trash2 } from "lucide-react";
 import { toast } from "@/components/ui/sonner";
 import {
   AlertDialog,
@@ -15,6 +15,7 @@ import {
 import { Button } from "@/components/ui/button";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
 import StoreEditorDialog from "./StoreEditorDialog";
+import StoreReportLinkDialog from "./StoreReportLinkDialog";
 import {
   PARTNERSHIP_OPTIONS,
   STORE_CATEGORY_OPTIONS,
@@ -32,6 +33,7 @@ export default function StoresTab() {
   const [editorOpen, setEditorOpen] = useState(false);
   const [editing, setEditing] = useState<StoreRow | null>(null);
   const [deleting, setDeleting] = useState<StoreRow | null>(null);
+  const [linkStoreId, setLinkStoreId] = useState<string | null>(null);
 
   const refresh = () => void queryClient.invalidateQueries({ queryKey: ["admin"] });
 
@@ -56,6 +58,8 @@ export default function StoresTab() {
   });
 
   const stores = storesQuery.data ?? [];
+  // Read from the live list so the dialog shows a regenerated link right away.
+  const linkStore = stores.find((store) => store.id === linkStoreId) ?? null;
 
   return (
     <div className="space-y-4">
@@ -86,13 +90,14 @@ export default function StoresTab() {
                 <TableHead>구</TableHead>
                 <TableHead>제휴 상태</TableHead>
                 <TableHead>담당자</TableHead>
+                <TableHead>점주 리포트</TableHead>
                 <TableHead className="text-right">관리</TableHead>
               </TableRow>
             </TableHeader>
             <TableBody>
               {stores.length === 0 && (
                 <TableRow>
-                  <TableCell colSpan={6} className="py-8 text-center text-sm text-muted-foreground">아직 등록된 매장이 없습니다.</TableCell>
+                  <TableCell colSpan={7} className="py-8 text-center text-sm text-muted-foreground">아직 등록된 매장이 없습니다.</TableCell>
                 </TableRow>
               )}
               {stores.map((store) => (
@@ -106,6 +111,11 @@ export default function StoresTab() {
                   <TableCell className="text-sm">{labelOf(PARTNERSHIP_OPTIONS, store.partnership_status)}</TableCell>
                   <TableCell className="text-sm">
                     {[store.contact_name, store.contact_phone].filter(Boolean).join(" · ") || "-"}
+                  </TableCell>
+                  <TableCell>
+                    <Button size="sm" variant="outline" className="gap-1" onClick={() => setLinkStoreId(store.id)}>
+                      <Link2 size={14} /> {store.report_token ? "링크 있음" : "링크 만들기"}
+                    </Button>
                   </TableCell>
                   <TableCell>
                     <div className="flex justify-end gap-1">
@@ -139,6 +149,8 @@ export default function StoresTab() {
         onClose={() => setEditorOpen(false)}
         onSave={(input) => saveMutation.mutate(input)}
       />
+
+      <StoreReportLinkDialog store={linkStore} onClose={() => setLinkStoreId(null)} />
 
       <AlertDialog open={Boolean(deleting)} onOpenChange={(open) => !open && setDeleting(null)}>
         <AlertDialogContent>
