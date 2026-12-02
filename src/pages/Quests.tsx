@@ -11,6 +11,7 @@ import { useQuestEventSignals } from "@/features/quests/useQuestEventSignals";
 import { questMatchesRegion, rankForYouQuests } from "@/features/quests/forYouRecommendations";
 import type { SupabaseQuestCard } from "@/features/quests/supabaseQuestAdapter";
 import { questRoutes, type QuestRoute } from "@/data/questRoutes";
+import { useRouteRecord } from "@/features/routes/routeProgress";
 import CreateQuestDialog from "@/components/CreateQuestDialog";
 import SaveQuestButton from "@/components/SaveQuestButton";
 import SaveRouteButton from "@/components/SaveRouteButton";
@@ -53,6 +54,14 @@ const QuestCard = ({ quest, onClick }: { quest: Quest; onClick: () => void }) =>
   </div>
 );
 
+const RouteStatusChip = ({ routeId }: { routeId: string }) => {
+  const { record } = useRouteRecord(routeId);
+  if (!record) return null;
+  return record.completedAt
+    ? <span className="rounded-full bg-success/15 px-2.5 py-1 text-success">🏆 Completed</span>
+    : <span className="rounded-full bg-[hsl(var(--xp)/0.2)] px-2.5 py-1 text-foreground">In progress</span>;
+};
+
 const RouteCard = ({ route, onClick }: { route: QuestRoute; onClick: () => void }) => (
   <div role="button" tabIndex={0} onClick={onClick} onKeyDown={(event) => { if (event.key === "Enter" || event.key === " ") onClick(); }} className="w-[82vw] max-w-[330px] shrink-0 overflow-hidden rounded-2xl border border-border bg-card text-left shadow-sm transition-transform active:scale-[0.98]">
     <div className="relative h-44">
@@ -63,7 +72,7 @@ const RouteCard = ({ route, onClick }: { route: QuestRoute; onClick: () => void 
       <div className="absolute inset-x-0 bottom-0 p-4 text-white"><p className="text-lg font-black leading-tight">{route.emoji} {route.title}</p><p className="mt-1 text-xs font-bold text-white/75">{route.subtitle}</p></div>
     </div>
     <div className="p-4">
-      <div className="flex items-center gap-2 text-xs font-extrabold text-foreground"><span className="rounded-full bg-primary/10 px-2.5 py-1 text-primary">{route.duration}</span><span className="flex items-center gap-1"><Flag size={13} /> {route.questIds.length} Quests</span></div>
+      <div className="flex items-center gap-2 text-xs font-extrabold text-foreground"><span className="rounded-full bg-primary/10 px-2.5 py-1 text-primary">{route.duration}</span><span className="flex items-center gap-1"><Flag size={13} /> {route.questIds.length} Quests</span><RouteStatusChip routeId={route.id} /></div>
       <div className="mt-3 flex items-center justify-between"><span className="text-xs text-muted-foreground">{route.estimatedTime}</span><span className="flex items-center gap-1 text-xs font-extrabold text-primary">View Route <ArrowRight size={14} /></span></div>
     </div>
   </div>
