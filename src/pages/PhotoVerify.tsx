@@ -15,6 +15,7 @@ import {
 } from "@/features/quests/questCompletion";
 import { getItemForQuest, type WardrobeItem } from "@/data/items";
 import ItemUnlock from "@/components/ItemUnlock";
+import { clearQuestProgress } from "@/features/quests/questProgress";
 
 type Stage = "upload" | "preview" | "retry" | "item" | "complete";
 
@@ -99,6 +100,7 @@ const PhotoVerify = () => {
         await submitMockQuestPhoto(mockQuest.id, photoFile);
       }
       queryClient.invalidateQueries({ queryKey: ["profile"] });
+      if (id) clearQuestProgress(id);
       setRewardItem(getItemForQuest(quest));
       setStage("item");
     } catch (error) {
