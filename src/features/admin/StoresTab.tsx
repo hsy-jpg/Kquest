@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useMemo, useState } from "react";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { Link2, Pencil, Plus, Trash2 } from "lucide-react";
 import { toast } from "@/components/ui/sonner";
@@ -13,12 +13,17 @@ import {
   AlertDialogTitle,
 } from "@/components/ui/alert-dialog";
 import { Button } from "@/components/ui/button";
+import { Input } from "@/components/ui/input";
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
 import StoreEditorDialog from "./StoreEditorDialog";
 import StoreReportLinkDialog from "./StoreReportLinkDialog";
 import {
+  PARTNERSHIP_FILTER_OPTIONS,
   PARTNERSHIP_OPTIONS,
   STORE_CATEGORY_OPTIONS,
+  matchesPartnership,
+  type PartnershipFilter,
   deleteStore,
   fetchStores,
   labelOf,
@@ -34,6 +39,9 @@ export default function StoresTab() {
   const [editing, setEditing] = useState<StoreRow | null>(null);
   const [deleting, setDeleting] = useState<StoreRow | null>(null);
   const [linkStoreId, setLinkStoreId] = useState<string | null>(null);
+  const [search, setSearch] = useState("");
+  const [partnership, setPartnership] = useState<PartnershipFilter>("ALL");
+  const [category, setCategory] = useState<"ALL" | StoreRow["category"]>("ALL");
 
   const refresh = () => void queryClient.invalidateQueries({ queryKey: ["admin"] });
 
@@ -57,14 +65,46 @@ export default function StoresTab() {
     onError: (error) => toast.error(error instanceof Error ? error.message : "삭제에 실패했습니다."),
   });
 
-  const stores = storesQuery.data ?? [];
+  const allStores = storesQuery.data ?? [];
+  const stores = useMemo(() => {
+    const keyword = search.trim().toLowerCase();
+    return allStores.filter((store) =>
+      matchesPartnership(store.partnership_status, partnership)
+      && (category === "ALL" || store.category === category)
+      && (!keyword
+        || [store.name, store.address, store.district, store.contact_name, store.memo]
+          .some((field) => (field ?? "").toLowerCase().includes(keyword))),
+    );
+  }, [allStores, search, partnership, category]);
   // Read from the live list so the dialog shows a regenerated link right away.
-  const linkStore = stores.find((store) => store.id === linkStoreId) ?? null;
+  const linkStore = allStores.find((store) => store.id === linkStoreId) ?? null;
 
   return (
     <div className="space-y-4">
-      <div className="flex items-center gap-2">
-        <span className="text-sm text-muted-foreground">매장 {stores.length}곳</span>
+      <div className="flex flex-wrap items-center gap-2">
+        <Input
+          className="w-60"
+          placeholder="매장명·주소·연락처·메모 검색"
+          value={search}
+          onChange={(event) => setSearch(event.target.value)}
+          aria-label="매장 검색"
+        />
+        <Select value={partnership} onValueChange={(value) => setPartnership(value as PartnershipFilter)}>
+          <SelectTrigger className="w-44" aria-label="제휴 상태 필터"><SelectValue /></SelectTrigger>
+          <SelectContent>
+            {PARTNERSHIP_FILTER_OPTIONS.map((option) => <SelectItem key={option.value} value={option.value}>{option.label}</SelectItem>)}
+          </SelectContent>
+        </Select>
+        <Select value={category} onValueChange={(value) => setCategory(value as "ALL" | StoreRow["category"])}>
+          <SelectTrigger className="w-32" aria-label="업종 필터"><SelectValue /></SelectTrigger>
+          <SelectContent>
+            <SelectItem value="ALL">전체 업종</SelectItem>
+            {STORE_CATEGORY_OPTIONS.map((option) => <SelectItem key={option.value} value={option.value}>{option.label}</SelectItem>)}
+          </SelectContent>
+        </Select>
+        <span className="text-sm text-muted-foreground">
+          {stores.length === allStores.length ? `매장 ${allStores.length}곳` : `${stores.length}곳 / 전체 ${allStores.length}곳`}
+        </span>
         <Button
           className="ml-auto gap-1"
           onClick={() => {
@@ -97,7 +137,9 @@ export default function StoresTab() {
             <TableBody>
               {stores.length === 0 && (
                 <TableRow>
-                  <TableCell colSpan={7} className="py-8 text-center text-sm text-muted-foreground">아직 등록된 매장이 없습니다.</TableCell>
+                  <TableCell colSpan={7} className="py-8 text-center text-sm text-muted-foreground">
+                    {allStores.length === 0 ? "아직 등록된 매장이 없습니다." : "조건에 맞는 매장이 없습니다."}
+                  </TableCell>
                 </TableRow>
               )}
               {stores.map((store) => (
@@ -105,6 +147,7 @@ export default function StoresTab() {
                   <TableCell>
                     <p className="font-semibold">{store.name}</p>
                     {store.address && <p className="text-xs text-muted-foreground">{store.address}</p>}
+                    {store.memo && <p className="max-w-xs truncate text-xs text-muted-foreground" title={store.memo}>{store.memo}</p>}
                   </TableCell>
                   <TableCell className="text-sm">{labelOf(STORE_CATEGORY_OPTIONS, store.category)}</TableCell>
                   <TableCell className="text-sm">{store.district ?? "-"}</TableCell>
