@@ -102,6 +102,21 @@ export const PARTNERSHIP_OPTIONS: { value: StoreRow["partnership_status"]; label
   { value: "ENDED", label: "종료" },
 ];
 
+export type PartnershipFilter = "ALL" | "PARTNERS" | StoreRow["partnership_status"];
+
+/** "PARTNERS" = stores that agreed to a pilot or pay; prospects are still in sales. */
+export const PARTNERSHIP_FILTER_OPTIONS: { value: PartnershipFilter; label: string }[] = [
+  { value: "PARTNERS", label: "협약 매장 (시범·유료)" },
+  { value: "ALL", label: "전체 제휴 상태" },
+  ...PARTNERSHIP_OPTIONS,
+];
+
+export function matchesPartnership(status: string, filter: PartnershipFilter): boolean {
+  if (filter === "ALL") return true;
+  if (filter === "PARTNERS") return status === "PILOT" || status === "PAID";
+  return status === filter;
+}
+
 export function labelOf<T extends string>(options: { value: T; label: string }[], value: string | null | undefined): string {
   return options.find((option) => option.value === value)?.label ?? value ?? "-";
 }

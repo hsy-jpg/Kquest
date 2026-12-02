@@ -1,16 +1,21 @@
-import { useState } from "react";
+import { useMemo, useState } from "react";
 import { useQuery } from "@tanstack/react-query";
 import { Download } from "lucide-react";
 import { Button } from "@/components/ui/button";
+import { Checkbox } from "@/components/ui/checkbox";
+import { Input } from "@/components/ui/input";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { Table, TableBody, TableCell, TableHeader, TableRow } from "@/components/ui/table";
 import { SortableHead } from "./SortableHead";
 import {
+  PARTNERSHIP_FILTER_OPTIONS,
   PARTNERSHIP_OPTIONS,
   PERIOD_OPTIONS,
   STORE_CATEGORY_OPTIONS,
   fetchStoreReport,
   labelOf,
+  matchesPartnership,
+  type PartnershipFilter,
   type PeriodKey,
   type StoreReportRow,
 } from "./adminApi";
@@ -55,7 +60,18 @@ function csvColumns(periodLabel: string): CsvColumn<StoreReportRow>[] {
 export default function StoreReportTab() {
   const [period, setPeriod] = useState<PeriodKey>("30d");
   const reportQuery = useQuery({ queryKey: ["admin", "store-report", period], queryFn: () => fetchStoreReport(period) });
-  const rows = reportQuery.data ?? [];
+  const [partnership, setPartnership] = useState<PartnershipFilter>("PARTNERS");
+  const [activeOnly, setActiveOnly] = useState(false);
+  const [search, setSearch] = useState("");
+  const allRows = reportQuery.data ?? [];
+  const rows = useMemo(() => {
+    const keyword = search.trim().toLowerCase();
+    return allRows.filter((row) =>
+      matchesPartnership(row.partnership_status, partnership)
+      && (!activeOnly || row.views + row.clicks + row.starts + row.completions > 0)
+      && (!keyword || row.store_name.toLowerCase().includes(keyword) || (row.district ?? "").toLowerCase().includes(keyword)),
+    );
+  }, [allRows, partnership, activeOnly, search]);
   const { sorted, sortKey, direction, toggleSort } = useSortedRows(rows, accessors, "completions");
   const periodLabel = labelOf(PERIOD_OPTIONS, period);
 
@@ -72,7 +88,24 @@ export default function StoreReportTab() {
             {PERIOD_OPTIONS.map((option) => <SelectItem key={option.value} value={option.value}>{option.label}</SelectItem>)}
           </SelectContent>
         </Select>
-        <span className="text-sm text-muted-foreground">매장 {rows.length}곳</span>
+        <Select value={partnership} onValueChange={(value) => setPartnership(value as PartnershipFilter)}>
+          <SelectTrigger className="w-44" aria-label="제휴 상태 필터"><SelectValue /></SelectTrigger>
+          <SelectContent>
+            {PARTNERSHIP_FILTER_OPTIONS.map((option) => <SelectItem key={option.value} value={option.value}>{option.label}</SelectItem>)}
+          </SelectContent>
+        </Select>
+        <Input
+          className="w-44"
+          placeholder="매장명 검색"
+          value={search}
+          onChange={(event) => setSearch(event.target.value)}
+          aria-label="매장 검색"
+        />
+        <label className="flex items-center gap-1.5 text-sm">
+          <Checkbox checked={activeOnly} onCheckedChange={(checked) => setActiveOnly(checked === true)} />
+          활동 있는 매장만
+        </label>
+        <span className="text-sm text-muted-foreground">{rows.length}곳 / 전체 {allRows.length}곳</span>
         <Button
           className="ml-auto gap-1"
           disabled={rows.length === 0}
@@ -112,7 +145,11 @@ export default function StoreReportTab() {
               {sorted.length === 0 && (
                 <TableRow>
                   <TableCell colSpan={11} className="py-8 text-center text-sm text-muted-foreground">
-                    등록된 매장이 없습니다. &lsquo;매장 관리&rsquo; 탭에서 매장을 추가하고 퀘스트에 연결하세요.
+                    {allRows.length === 0
+                      ? "등록된 매장이 없습니다. ‘매장 관리’ 탭에서 매장을 추가하고 퀘스트에 연결하세요."
+                      : partnership === "PARTNERS"
+                        ? "아직 협약 매장(무료 시범·유료)이 없습니다. 영업 중인 매장을 보려면 제휴 상태를 ‘전체’로 바꾸세요."
+                        : "조건에 맞는 매장이 없습니다."}
                   </TableCell>
                 </TableRow>
               )}
