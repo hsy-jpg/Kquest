@@ -18,6 +18,10 @@ const ROUTE_PROTOTYPE_MAP_SEARCH_TERMS: Record<number, string> = {
   26: "아파트 야시장",
   27: "동네 떡집",
   28: "다이소",
+  29: "신세계백화점 본점",
+  30: "광화문광장",
+  31: "영화의전당",
+  32: "광화문광장 광화문마켓",
 };
 
 /**

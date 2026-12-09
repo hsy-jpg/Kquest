@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react";
-import logo from "@/assets/kquest-logo.png";
+import logo from "@/assets/kquest-logo.webp";
 
 const Splash = ({ onDone }: { onDone: () => void }) => {
   const [leaving, setLeaving] = useState(false);

@@ -10,6 +10,7 @@ import questConvstore from "@/assets/quest-convstore.jpg";
 import questGimbap from "@/assets/quest-gimbap.jpg";
 import questNightlife from "@/assets/quest-nightlife.jpg";
 import questMarket from "@/assets/quest-market.jpg";
+import questPalace from "@/assets/quest-palace.jpg";
 import questRoseFestival from "@/assets/quest-rose-festival.jpg";
 import questHangangSummer from "@/assets/quest-hangang-summer.jpg";
 import questLanternFestival from "@/assets/quest-lantern-festival.jpg";
@@ -20,13 +21,13 @@ import questBookstore from "@/assets/quest-bookstore.jpg";
 import questBakery from "@/assets/quest-bakery.jpg";
 import questBadminton from "@/assets/quest-badminton.jpg";
 import questTteokbokki from "@/assets/quest-tteokbokki.jpg";
-import questBaseballCheer from "@/assets/quest-baseball-cheer.png";
-import questBanchanHomeMeal from "@/assets/quest-banchan-home-meal.png";
-import questUndergroundShopping from "@/assets/quest-underground-shopping.png";
-import questApartmentNightMarket from "@/assets/quest-apartment-night-market.png";
-import questApartmentBadmintonBet from "@/assets/quest-apartment-badminton-bet.png";
-import questTteokShop from "@/assets/quest-tteok-shop.png";
-import questDaisoSurvivalKit from "@/assets/quest-daiso-survival-kit.png";
+import questBaseballCheer from "@/assets/quest-baseball-cheer.webp";
+import questBanchanHomeMeal from "@/assets/quest-banchan-home-meal.webp";
+import questUndergroundShopping from "@/assets/quest-underground-shopping.webp";
+import questApartmentNightMarket from "@/assets/quest-apartment-night-market.webp";
+import questApartmentBadmintonBet from "@/assets/quest-apartment-badminton-bet.webp";
+import questTteokShop from "@/assets/quest-tteok-shop.webp";
+import questDaisoSurvivalKit from "@/assets/quest-daiso-survival-kit.webp";
 import { routePrototypeQuests } from "@/data/routePrototypeQuests";
 
 export interface QuestStep {
@@ -55,6 +56,17 @@ export interface Quest {
   steps: QuestStep[];
   featured?: boolean;
   featuredTag?: string;
+  /** Dated event window (ISO with +09:00). Hidden everywhere once it ends. */
+  availability?: { startAt: string | null; endAt: string | null } | null;
+  /** KST months (1-12) when a seasonal special is offered. Hidden out of season. */
+  seasonMonths?: number[];
+  /** Opening hours shown on event cards. */
+  hours?: string;
+  /** Official page the event dates were checked against. */
+  sourceUrl?: string;
+  sourceName?: string;
+  latitude?: number | null;
+  longitude?: number | null;
 }
 
 export const quests: Quest[] = [
@@ -367,6 +379,7 @@ export const quests: Quest[] = [
     ],
     featured: true,
     featuredTag: "May Festival",
+    seasonMonths: [5],
   },
   {
     id: 14,
@@ -391,6 +404,7 @@ export const quests: Quest[] = [
     ],
     featured: true,
     featuredTag: "Summer Only",
+    seasonMonths: [6, 7, 8],
   },
   {
     id: 15,
@@ -404,8 +418,8 @@ export const quests: Quest[] = [
     time: "1.5 hr",
     distance: "1.0 km",
     location: "Cheonggyecheon Stream, Jongno",
-    story: "Each autumn, hundreds of handcrafted lanterns float along Cheonggyecheon. The whole downtown glows orange and red as crowds line the stream.",
-    description: "Seoul Lantern Festival (서울빛초롱축제) lights up Cheonggyecheon every November with themed lantern installations from Cheonggye Plaza to Supyo Bridge.",
+    story: "Every winter, handcrafted lanterns float along Cheonggyecheon. The whole downtown glows as crowds line the stream during the Seoul Winter Festival.",
+    description: "Seoul Lantern Festival (서울빛초롱축제) lights up Cheonggyecheon from Dec 11, 2026 to Jan 31, 2027 as part of the Seoul Winter Festival, with themed lantern installations along the stream (18:00–23:00, free).",
     mission: "Walk the lantern-lit stream and capture a reflection shot of the lanterns on the water.",
     steps: [
       { id: 1, title: "Start at Cheonggye Plaza", description: "Begin near Gwanghwamun and head east along the stream", emoji: "🏮", type: "location" },
@@ -414,7 +428,13 @@ export const quests: Quest[] = [
       { id: 4, title: "Photo the Reflection", description: "Capture the lanterns mirrored on the stream water", emoji: "📸", type: "photo" },
     ],
     featured: true,
-    featuredTag: "November Only",
+    featuredTag: "Winter Festival",
+    availability: { startAt: "2026-12-11T18:00:00+09:00", endAt: "2027-01-31T23:00:00+09:00" },
+    hours: "Daily 18:00–23:00 · Free",
+    sourceUrl: "https://news.seoul.go.kr/culture/archives/535603",
+    sourceName: "Seoul Metropolitan Government",
+    latitude: 37.5692,
+    longitude: 126.9784,
   },
   {
     id: 16,
@@ -701,6 +721,127 @@ export const quests: Quest[] = [
       { id: 3, title: "Stay Under ₩10,000", description: "Choose at least three items and confirm the final shelf-price total does not exceed ₩10,000 before checkout.", emoji: "🧮", type: "action" },
       { id: 4, title: "Present the Kit", description: "Photograph the purchased kit and add one short reason explaining how each item helps with life in Korea.", emoji: "📸", type: "photo" },
     ],
+  },
+  // ── Live winter 2026–27 events (dates checked against official sources on 2026-12-09) ──
+  {
+    id: 29,
+    title: "Shinsegae Square Christmas Lights",
+    subtitle: "Watch Myeongdong's giant Christmas media façade",
+    xp: 120,
+    emoji: "🎄",
+    image: questNightlife,
+    category: "Festival",
+    difficulty: "Easy",
+    time: "30 min",
+    distance: "Myeongdong",
+    location: "Shinsegae Department Store Main Store, Jung-gu, Seoul",
+    story: "As the sun sets over Myeongdong, the whole wall of Shinsegae's main store turns into a moving Christmas story. Locals stop mid-step with their phones up.",
+    description: "Shinsegae Square's 2026 Christmas media façade, \"A Fantastic Journey Delivering Christmas Wishes\", plays on the store's outer wall every evening from Nov 6, 2026 to Jan 31, 2027 (17:00–24:00, free).",
+    mission: "Watch one full loop of the façade show and photograph your favorite scene from across the street.",
+    steps: [
+      { id: 1, title: "Go to Myeongdong", description: "Hoehyeon Station (Line 4) Exit 7 is right across from the store", emoji: "🚇", type: "location" },
+      { id: 2, title: "Find the Best Angle", description: "Cross to the Korea Post Tower side for the full wall in frame", emoji: "👀", type: "action" },
+      { id: 3, title: "Watch a Full Loop", description: "Stay for one complete show cycle", emoji: "✨", type: "action" },
+      { id: 4, title: "Snap the Façade", description: "Photograph the façade with Christmas crowds in front", emoji: "📸", type: "photo" },
+    ],
+    featured: true,
+    featuredTag: "Christmas",
+    availability: { startAt: "2026-11-06T17:00:00+09:00", endAt: "2027-01-31T23:59:59+09:00" },
+    hours: "Daily 17:00–24:00 · Free",
+    sourceUrl: "https://m.seoul.co.kr/news/economy/2026/11/06/20261106032003",
+    sourceName: "Seoul Shinmun",
+    latitude: 37.5609,
+    longitude: 126.9810,
+  },
+  {
+    id: 30,
+    title: "Seoul Sculpture Festival: Winter Edition",
+    subtitle: "Find your favorite outdoor sculpture at Gwanghwamun",
+    xp: 110,
+    emoji: "🗿",
+    image: questPalace,
+    category: "Festival",
+    difficulty: "Easy",
+    time: "45 min",
+    distance: "Gwanghwamun",
+    location: "Gwanghwamun Square, Jongno-gu, Seoul",
+    story: "Between the statue of King Sejong and the palace gate, the square has become an open-air gallery for the winter.",
+    description: "The Seoul Sculpture Festival exhibition runs on Gwanghwamun Square from Dec 1, 2026 to Jan 25, 2027 as part of the Seoul Winter Festival. Free and open-air.",
+    mission: "Walk the square, pick the sculpture you like most, and photograph it with the palace gate or Bugaksan behind it.",
+    steps: [
+      { id: 1, title: "Reach Gwanghwamun Square", description: "Gwanghwamun Station (Line 5) Exit 2", emoji: "🚇", type: "location" },
+      { id: 2, title: "Walk the Gallery", description: "See every piece from King Sejong to the palace gate", emoji: "🚶", type: "action" },
+      { id: 3, title: "Pick a Favorite", description: "Read its label and note why you chose it", emoji: "💭", type: "action" },
+      { id: 4, title: "Frame It", description: "Photograph it with a Seoul landmark behind", emoji: "📸", type: "photo" },
+    ],
+    featured: true,
+    featuredTag: "Winter Festival",
+    availability: { startAt: "2026-12-01T00:00:00+09:00", endAt: "2027-01-25T23:59:59+09:00" },
+    hours: "Open-air · Free",
+    sourceUrl: "https://news.seoul.go.kr/culture/archives/535603",
+    sourceName: "Seoul Metropolitan Government",
+    latitude: 37.5725,
+    longitude: 126.9769,
+  },
+  {
+    id: 31,
+    title: "Christmas Village Busan",
+    subtitle: "A Christmas market at Busan Cinema Center",
+    xp: 140,
+    emoji: "🎅",
+    image: questApartmentNightMarket,
+    category: "Festival",
+    difficulty: "Easy",
+    time: "1.5 hr",
+    distance: "Haeundae",
+    location: "Busan Cinema Center Outdoor Plaza, Haeundae-gu, Busan",
+    story: "Under the huge lit roof of Busan Cinema Center, wooden stalls, carols and warm snacks turn the plaza into a winter village.",
+    description: "Christmas Village Busan 2026 runs at the Busan Cinema Center outdoor plaza from Nov 26 to Dec 25, 2026. Weekdays 16:00–22:00, weekends and Christmas week 11:00–22:00. Paid tickets (free under 36 months).",
+    mission: "Try one winter snack from a stall and photograph the village under the Cinema Center roof lights.",
+    steps: [
+      { id: 1, title: "Get to Centum City", description: "Centum City Station (Line 2), then walk to Busan Cinema Center", emoji: "🚇", type: "location" },
+      { id: 2, title: "Get Your Ticket", description: "Entry is ticketed; check the official page for prices", emoji: "🎟️", type: "action" },
+      { id: 3, title: "Try a Winter Snack", description: "Pick something warm from a market stall", emoji: "🍢", type: "action" },
+      { id: 4, title: "Photo the Lights", description: "Capture the village under the roof's LED canopy", emoji: "📸", type: "photo" },
+    ],
+    featured: true,
+    featuredTag: "Christmas",
+    availability: { startAt: "2026-11-26T11:00:00+09:00", endAt: "2026-12-25T22:00:00+09:00" },
+    hours: "Weekdays 16:00–22:00 · Weekends 11:00–22:00 · Ticketed",
+    sourceUrl: "https://popga.co.kr/popup/14599",
+    sourceName: "Popga (event listing)",
+    latitude: 35.1712,
+    longitude: 129.1270,
+  },
+  {
+    id: 32,
+    title: "Gwanghwamun Christmas Market",
+    subtitle: "Mulled drinks, light shows & stalls at Seoul Winter Festival",
+    xp: 150,
+    emoji: "🎁",
+    image: questMarket,
+    category: "Festival",
+    difficulty: "Easy",
+    time: "1.5 hr",
+    distance: "Gwanghwamun",
+    location: "Gwanghwamun Square to Sejong-ro Park, Jongno-gu, Seoul",
+    story: "When the Seoul Light show starts on the buildings around Gwanghwamun, the market stalls below fill with steam, music and people in thick coats.",
+    description: "Gwanghwamun Market runs Dec 11, 2026 – Jan 10, 2027 (Sun–Thu 17:30–22:00, Fri–Sat 17:30–22:30), alongside the Seoul Light Gwanghwamun light show, as part of the Seoul Winter Festival.",
+    mission: "Buy one small gift or warm drink at a stall and photograph it with the light show behind you.",
+    steps: [
+      { id: 1, title: "Arrive After Sunset", description: "Gwanghwamun Station (Line 5); the market opens at 17:30", emoji: "🌆", type: "location" },
+      { id: 2, title: "Browse the Stalls", description: "Walk from the square toward Sejong-ro Park", emoji: "🛍️", type: "action" },
+      { id: 3, title: "Pick One Treat", description: "A warm drink, snack or small handmade gift", emoji: "☕", type: "action" },
+      { id: 4, title: "Light Show Photo", description: "Capture your treat with Seoul Light in the background", emoji: "📸", type: "photo" },
+    ],
+    featured: true,
+    featuredTag: "Winter Festival",
+    availability: { startAt: "2026-12-11T17:30:00+09:00", endAt: "2027-01-10T22:30:00+09:00" },
+    hours: "Sun–Thu 17:30–22:00 · Fri–Sat 17:30–22:30",
+    sourceUrl: "https://news.seoul.go.kr/culture/archives/535603",
+    sourceName: "Seoul Metropolitan Government",
+    latitude: 37.5715,
+    longitude: 126.9768,
   },
 ];
 

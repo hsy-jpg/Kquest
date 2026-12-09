@@ -5,7 +5,6 @@ import { useDiscoverableProfiles, useToggleFriend, useXpLeaderboard } from "@/fe
 import { useJournalFeed, useToggleJournalLike } from "@/features/journal/useJournal";
 import userSarah from "@/assets/user-sarah.jpg";
 import userYuki from "@/assets/user-yuki.jpg";
-import userTom from "@/assets/user-tom.jpg";
 import userEmma from "@/assets/user-emma.jpg";
 import userCarlos from "@/assets/user-carlos.jpg";
 
@@ -21,11 +20,7 @@ const mockRecommended = [
   { name: "Nina W.", flag: "🇩🇪", image: userEmma, quests: 9 },
 ];
 
-const mockLeaderboard = [
-  { name: "Sarah K.", xp: 2450, flag: "🇺🇸", image: userSarah },
-  { name: "Yuki M.", xp: 2120, flag: "🇯🇵", image: userYuki },
-  { name: "Tom B.", xp: 1980, flag: "🇬🇧", image: userTom },
-];
+
 
 const mockPosts = [
   { user: "Emma L.", flag: "🇫🇷", image: userEmma, text: "Just completed the street food quest in Myeongdong! 🍢🔥", likes: 24, comments: 5 },
@@ -43,7 +38,6 @@ const Community = () => {
   const recommended = (profiles ?? []).filter((p) => !p.isFriend).slice(0, 5);
 
   const mergedLeaderboard = [
-    ...mockLeaderboard.map((u) => ({ userId: null as string | null, displayName: u.name, photo: u.image, flag: null as string | null, totalXp: u.xp })),
     ...(leaderboard ?? []).map((u) => ({ userId: u.userId, displayName: u.displayName, photo: null as string | null, flag: u.countryFlag, totalXp: u.totalXp })),
   ]
     .sort((a, b) => b.totalXp - a.totalXp)

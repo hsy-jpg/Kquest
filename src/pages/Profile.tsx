@@ -1,4 +1,5 @@
 import { useRef, useState } from "react";
+import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger } from "@/components/ui/dropdown-menu";
 import { useNavigate } from "react-router-dom";
 import { Award, Flame, MapPin, Zap, Camera, Users, Heart, Settings, PenLine, LogIn, Shirt, ChevronRight } from "lucide-react";
 import { Progress } from "@/components/ui/progress";
@@ -11,34 +12,12 @@ import { useProfile, useMyPhotos } from "@/features/profile/useProfile";
 import { useMyJournalEntries, useCreateJournalEntry } from "@/features/journal/useJournal";
 import { badges, computeUnlockedBadges } from "@/data/badges";
 import { levelFromXp, levelTitle } from "@/lib/leveling";
-import journalFood from "@/assets/journal-food.jpg";
-import journalView from "@/assets/journal-view.jpg";
-import journalHanbok from "@/assets/journal-hanbok.jpg";
 import MyTripBoard from "@/components/MyTripBoard";
 
 const REWARD_CHART_SIZE = 10;
 const MOCK_QUESTS_BASELINE = 12;
 
-const mockJournalPosts = [
-  {
-    image: journalFood,
-    text: "Found the best tteokbokki at Gwangjang Market! 🔥 The spice level was perfect.",
-    likes: 42,
-    date: "2 days ago",
-  },
-  {
-    image: journalView,
-    text: "Sunset from Namsan Tower — this view never gets old 🌅",
-    likes: 67,
-    date: "4 days ago",
-  },
-  {
-    image: journalHanbok,
-    text: "Tried on hanbok for the first time at Gyeongbokgung! Felt like royalty 👑",
-    likes: 89,
-    date: "1 week ago",
-  },
-];
+
 
 const Profile = () => {
   const navigate = useNavigate();
@@ -85,9 +64,17 @@ const Profile = () => {
       {/* Header */}
       <div className="px-5 pt-6 flex items-center justify-between">
         <h1 className="text-xl font-extrabold">Profile</h1>
-        <button className="p-2 rounded-xl text-muted-foreground">
-          <Settings size={20} />
-        </button>
+        <DropdownMenu>
+          <DropdownMenuTrigger asChild>
+            <button className="p-2 rounded-xl text-muted-foreground" aria-label="Settings">
+              <Settings size={20} />
+            </button>
+          </DropdownMenuTrigger>
+          <DropdownMenuContent align="end">
+            <DropdownMenuItem onSelect={() => navigate("/privacy")}>Privacy Policy</DropdownMenuItem>
+            <DropdownMenuItem onSelect={() => navigate("/terms")}>Terms of Service</DropdownMenuItem>
+          </DropdownMenuContent>
+        </DropdownMenu>
       </div>
 
       {/* Avatar & Info */}
@@ -339,20 +326,7 @@ const Profile = () => {
               </button>
             ))}
 
-            {mockJournalPosts.map((post, i) => (
-              <div key={i} className="rounded-2xl overflow-hidden border border-border shadow-sm bg-card">
-                <img src={post.image} alt="Journal entry" className="w-full h-48 object-cover" loading="lazy" />
-                <div className="p-4">
-                  <p className="text-sm leading-relaxed">{post.text}</p>
-                  <div className="mt-3 flex items-center justify-between text-muted-foreground">
-                    <span className="flex items-center gap-1 text-xs">
-                      <Heart size={14} /> {post.likes}
-                    </span>
-                    <span className="text-[11px]">{post.date}</span>
-                  </div>
-                </div>
-              </div>
-            ))}
+
           </TabsContent>
 
           <TabsContent value="photos" className="mt-4">
@@ -360,9 +334,7 @@ const Profile = () => {
               {(photos ?? []).map((photo) => (
                 <img key={photo.id} src={photo.url} alt="Quest proof" className="w-full aspect-square object-cover" loading="lazy" />
               ))}
-              {mockJournalPosts.map((post, i) => (
-                <img key={i} src={post.image} alt="Photo" className="w-full aspect-square object-cover" loading="lazy" />
-              ))}
+
             </div>
           </TabsContent>
         </Tabs>

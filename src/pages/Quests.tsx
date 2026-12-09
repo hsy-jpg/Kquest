@@ -15,6 +15,9 @@ import { useRouteRecord } from "@/features/routes/routeProgress";
 import CreateQuestDialog from "@/components/CreateQuestDialog";
 import SaveQuestButton from "@/components/SaveQuestButton";
 import SaveRouteButton from "@/components/SaveRouteButton";
+import LocationPermissionSheet from "@/components/LocationPermissionSheet";
+import { distanceKm as kmBetween, useUserLocation } from "@/features/location/userLocation";
+import { isUnavailableNow } from "@/features/quests/eventAvailability";
 
 const categories = ["For You", "Local", "Food", "Culture", "Shopping", "Nightlife", "Nature"] as const;
 
@@ -84,20 +87,18 @@ const Quests = () => {
   const trendingView = searchParams.get("view") === "trending";
   const [activeTab, setActiveTab] = useState<string>(() => trendingView ? "Local" : "For You");
   const [shuffleKey, setShuffleKey] = useState(0);
-  const [position, setPosition] = useState<{ latitude: number; longitude: number } | null>(null);
+  const { position, status: locationStatus } = useUserLocation();
+  const [locationSheetOpen, setLocationSheetOpen] = useState(false);
   const prefs = useMemo(() => loadPrefs(), []);
   const [selectedRegion, setSelectedRegion] = useState(() => trendingView ? "korea" : prefs?.region ?? "korea");
   const [regionFilterOpen, setRegionFilterOpen] = useState(false);
   const { data: publishedQuests, isError: publishedQuestsError } = usePublishedQuests();
   const { data: questEvents = [] } = useQuestEventSignals();
 
+  // "Near me" explains why we need location before the browser prompt appears.
   useEffect(() => {
-    if (selectedRegion !== "near" || !navigator.geolocation) return;
-    navigator.geolocation.getCurrentPosition(
-      ({ coords }) => setPosition({ latitude: coords.latitude, longitude: coords.longitude }),
-      () => setPosition(null),
-      { enableHighAccuracy: false, timeout: 8_000, maximumAge: 10 * 60_000 },
-    );
+    if (selectedRegion === "near" && !position && locationStatus !== "locating") setLocationSheetOpen(true);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [selectedRegion]);
 
   useEffect(() => {
@@ -110,8 +111,12 @@ const Quests = () => {
     if (selectedRegion === "korea") return publishedQuests;
     if (selectedRegion === "near") {
       if (!position) return [];
-      return publishedQuests.filter((quest) => quest.latitude !== null && quest.longitude !== null
-        && distanceKm(position.latitude, position.longitude, quest.latitude, quest.longitude) <= 50);
+      return publishedQuests
+        .filter((quest) => quest.latitude !== null && quest.longitude !== null)
+        .map((quest) => ({ quest, km: kmBetween(position, quest.latitude!, quest.longitude!) }))
+        .filter(({ km }) => km <= 50)
+        .sort((a, b) => a.km - b.km)
+        .map(({ quest }) => quest);
     }
     return publishedQuests.filter((quest) => questMatchesRegion(selectedRegion, quest));
   }, [publishedQuests, selectedRegion, position]);
@@ -119,7 +124,7 @@ const Quests = () => {
   const categoryMap = useMemo<Record<string, Quest[]>>(() => {
     const publishedSource: Quest[] = publishedQuestsError ? [] : regionalQuests ?? [];
     const localMocks = trendingView || selectedRegion === "seoul" || selectedRegion === "korea"
-      ? quests
+      ? quests.filter((quest) => !isUnavailableNow(quest))
       : selectLocalMockQuests(selectedRegion, shuffleKey, 3);
     const visibleLocalMocks = trendingView ? localQuests : localMocks;
     const source: Quest[] = [...visibleLocalMocks, ...publishedSource];
@@ -133,7 +138,7 @@ const Quests = () => {
       ? { ...prefs, region: selectedRegion }
       : { moods: [], activities: [], region: selectedRegion };
     const rankedPublished = regionalQuests && !publishedQuestsError
-      ? rankForYouQuests(regionalQuests, effectivePrefs, questEvents, Math.min(12, regionalQuests.length))
+      ? rankForYouQuests(regionalQuests, effectivePrefs, questEvents, Math.min(12, regionalQuests.length), new Date(), new Set(), position)
       : [];
     const personalizedFallback = recommendedQuests(effectivePrefs, quests.length)
       .filter((quest) => !LOCAL_QUEST_IDS.includes(quest.id as typeof LOCAL_QUEST_IDS[number]))
@@ -159,7 +164,7 @@ const Quests = () => {
       Nightlife: categoryQuests("Nightlife"),
       Nature: categoryQuests("Nature"),
     };
-  }, [prefs, publishedQuestsError, regionalQuests, questEvents, selectedRegion, shuffleKey, trendingView]);
+  }, [prefs, publishedQuestsError, regionalQuests, questEvents, selectedRegion, shuffleKey, trendingView, position]);
 
   const displayQuests = [...(categoryMap[activeTab] || [])].sort(() =>
     shuffleKey ? Math.random() - 0.5 : 0
@@ -194,6 +199,34 @@ const Quests = () => {
       </section>
 
       <div id="individual-quests" className="scroll-mt-4 px-5 pt-6"><p className="text-[11px] font-extrabold uppercase tracking-[0.16em] text-muted-foreground">Explore one at a time</p><h2 className="mt-1 text-lg font-black">Individual Quests</h2></div>
+
+      {selectedRegion === "near" && !position && (
+        <div className="mx-5 mt-3 rounded-2xl border border-primary/30 bg-primary/5 p-4">
+          <p className="text-sm font-extrabold">
+            {locationStatus === "denied" ? "📍 Location is off" : locationStatus === "locating" ? "📍 Finding you…" : "📍 Share your location to see nearby quests"}
+          </p>
+          <p className="mt-1 text-xs text-muted-foreground">
+            {locationStatus === "denied" ? "Turn it on in your browser settings, or choose a region below." : "We only use it on your device to sort quests by distance."}
+          </p>
+          <div className="mt-3 flex gap-2">
+            <Button size="sm" className="rounded-lg font-bold" onClick={() => setLocationSheetOpen(true)}>
+              {locationStatus === "denied" ? "How to turn on" : "Use my location"}
+            </Button>
+            <Button size="sm" variant="outline" className="rounded-lg font-bold" onClick={() => setRegionFilterOpen(true)}>Choose region</Button>
+          </div>
+        </div>
+      )}
+      {selectedRegion === "near" && position && regionalQuests?.length === 0 && (
+        <p className="mx-5 mt-3 rounded-2xl border border-dashed border-border bg-card p-4 text-xs text-muted-foreground">
+          No quests within 50 km of you yet. Try "Anywhere in Korea" from the region filter.
+        </p>
+      )}
+
+      <LocationPermissionSheet
+        open={locationSheetOpen}
+        onOpenChange={setLocationSheetOpen}
+        onChooseRegion={() => setRegionFilterOpen(true)}
+      />
 
       <Tabs value={activeTab} onValueChange={setActiveTab} className="mt-3">
         <div className="px-5 overflow-x-auto scrollbar-hide">
@@ -268,15 +301,6 @@ const Quests = () => {
 };
 
 export default Quests;
-
-function distanceKm(lat1: number, lon1: number, lat2: number, lon2: number): number {
-  const radians = (value: number) => value * Math.PI / 180;
-  const dLat = radians(lat2 - lat1);
-  const dLon = radians(lon2 - lon1);
-  const a = Math.sin(dLat / 2) ** 2
-    + Math.cos(radians(lat1)) * Math.cos(radians(lat2)) * Math.sin(dLon / 2) ** 2;
-  return 6371 * 2 * Math.atan2(Math.sqrt(a), Math.sqrt(1 - a));
-}
 
 function selectLocalMockQuests(region: string, shuffleKey: number, count: number): Quest[] {
   const seed = [...region].reduce((total, character) => total + character.charCodeAt(0), 0) + shuffleKey;

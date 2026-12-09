@@ -1,4 +1,4 @@
-import scenery from "@/assets/scenery-seoul.png";
+import scenery from "@/assets/scenery-seoul.webp";
 
 /**
  * Soft Korean cultural backdrop used across the app.

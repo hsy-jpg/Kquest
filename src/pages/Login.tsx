@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react";
-import { useNavigate, useSearchParams } from "react-router-dom";
+import { Link, useNavigate, useSearchParams } from "react-router-dom";
 import { ArrowLeft, KeyRound, LogIn, MailCheck, UserPlus } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -198,6 +198,11 @@ const Login = () => {
               <Button type="submit" className="w-full rounded-xl h-12 font-bold" disabled={submitting}>
                 {submitting ? "Creating account..." : "Create Account"}
               </Button>
+              <p className="text-center text-[11px] text-muted-foreground">
+                By creating an account you agree to our{" "}
+                <Link to="/terms" className="font-bold text-primary underline">Terms</Link> and{" "}
+                <Link to="/privacy" className="font-bold text-primary underline">Privacy Policy</Link>.
+              </p>
             </form>
           </TabsContent>
 
