@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { Suspense, lazy, useState } from "react";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { BrowserRouter, Route, Routes } from "react-router-dom";
 import { Toaster as Sonner } from "@/components/ui/sonner";
@@ -26,12 +26,15 @@ import Login from "./pages/Login";
 import JournalEntryPage from "./pages/JournalEntry";
 import PublicProfile from "./pages/PublicProfile";
 import NotFound from "./pages/NotFound";
-import Admin from "./pages/Admin";
-import StoreReport from "./pages/StoreReport";
 import TigerRoom from "./pages/TigerRoom";
+import { PrivacyPolicy, TermsOfService } from "./pages/Legal";
 import Splash from "./components/Splash";
 import PersonalizationGate from "./components/PersonalizationGate";
 import { AuthProvider } from "./contexts/AuthContext";
+
+// Staff-only pages are loaded on demand so travelers do not download the admin console.
+const Admin = lazy(() => import("./pages/Admin"));
+const StoreReport = lazy(() => import("./pages/StoreReport"));
 
 const queryClient = new QueryClient();
 
@@ -53,8 +56,8 @@ const App = () => {
         <BrowserRouter>
           <PersonalizationGate ready={!showSplash} />
           <Routes>
-            <Route path="/admin/*" element={<Admin />} />
-            <Route path="/store-report/:token" element={<StoreReport />} />
+            <Route path="/admin/*" element={<Suspense fallback={null}><Admin /></Suspense>} />
+            <Route path="/store-report/:token" element={<Suspense fallback={null}><StoreReport /></Suspense>} />
             <Route path="*" element={<MobileLayout><AppRoutes /></MobileLayout>} />
           </Routes>
         </BrowserRouter>
@@ -77,6 +80,8 @@ const AppRoutes = () => (
     <Route path="/profile" element={<Profile />} />
     <Route path="/tiger" element={<TigerRoom />} />
     <Route path="/login" element={<Login />} />
+    <Route path="/privacy" element={<PrivacyPolicy />} />
+    <Route path="/terms" element={<TermsOfService />} />
     <Route path="/journal/:id" element={<JournalEntryPage />} />
     <Route path="/traveler/:userId" element={<PublicProfile />} />
     <Route path="/quest/:id" element={<QuestDetail />} />

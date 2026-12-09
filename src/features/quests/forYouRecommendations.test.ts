@@ -93,4 +93,18 @@ describe("rankForYouQuests", () => {
     expect(rotated[0].recommendation.fallbackStage).toBe(1);
     expect(rotated[0].recommendation.breakdown.recentRecommendation).toBe(-4);
   });
+
+  it("uses real distance for travelers who picked Near me", () => {
+    const at = (base: ReturnType<typeof quest>, latitude: number, longitude: number) => ({ ...base, latitude, longitude });
+    const nearby = [
+      at(candidates[4], 33.45, 126.56), // Jeju, far away
+      at(candidates[0], 37.5445, 127.0374), // Seoul Forest
+      at(candidates[3], 37.5826, 126.9830), // Bukchon, ~1 km from the traveler
+    ];
+    const gyeongbokgung = { latitude: 37.5796, longitude: 126.9770 };
+    const ranked = rankForYouQuests(nearby, prefs(["relax"], ["culture"], "near"), [], 3, new Date(), new Set(), gyeongbokgung);
+    expect(ranked[0].title).toBe("Seoul Heritage Village");
+    expect(ranked[0].recommendation.breakdown.distance).toBe(4);
+    expect(ranked.map((item) => item.title)).not.toContain("Jeju Coastal Trail");
+  });
 });

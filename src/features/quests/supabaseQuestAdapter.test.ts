@@ -77,6 +77,6 @@ describe("adaptPublishedQuest", () => {
 
   it("uses a category-appropriate local image when TourAPI has no photo", () => {
     const withoutImage = adaptPublishedQuest({ ...record, image: null, quest_type: "LOCAL_FOOD" });
-    expect(withoutImage.image).toContain("quest-banchan-home-meal.png");
+    expect(withoutImage.image).toContain("quest-banchan-home-meal.webp");
   });
 });

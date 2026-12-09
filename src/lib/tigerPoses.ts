@@ -1,10 +1,10 @@
-import tigerWave from "@/assets/tiger-poses-clean/tiger-mascot-clean.png";
+import tigerWave from "@/assets/tiger-poses-clean/tiger-mascot-clean.webp";
 import tigerCamera from "@/assets/tiger-poses-clean/tiger-camera-clean.png";
-import tigerMap from "@/assets/tiger-poses-clean/tiger-map-clean.png";
+import tigerMap from "@/assets/tiger-poses-clean/tiger-map-clean.webp";
 import tigerCup from "@/assets/tiger-poses-clean/tiger-cup-clean.png";
 import tigerCheer from "@/assets/tiger-poses-clean/tiger-cheer-clean.png";
-import tigerFace from "@/assets/tiger-poses-clean/tiger-face-wardrobe.png";
-import tigerWardrobe from "@/assets/tiger-wardrobe.png";
+import tigerFace from "@/assets/tiger-poses-clean/tiger-face-wardrobe.webp";
+import tigerWardrobe from "@/assets/tiger-wardrobe.webp";
 
 export type TigerPose =
   | "wave"

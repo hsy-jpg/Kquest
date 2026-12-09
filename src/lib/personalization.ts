@@ -1,4 +1,5 @@
 import { Quest, quests } from "@/data/quests";
+import { isUnavailableNow } from "@/features/quests/eventAvailability";
 
 export const MOODS = [
   { id: "alone", emoji: "😮‍💨", label: "I need some alone time" },
@@ -121,6 +122,7 @@ export const scoreQuest = (quest: Quest, prefs: Prefs) => {
 export const recommendedQuests = (prefs: Prefs | null, limit = 6): Quest[] => {
   if (!prefs) return [];
   return quests
+    .filter((q) => !isUnavailableNow(q))
     .map((q) => ({ q, s: scoreQuest(q, prefs) }))
     .filter((x) => x.s > 0)
     .sort((a, b) => b.s - a.s || b.q.xp - a.q.xp)

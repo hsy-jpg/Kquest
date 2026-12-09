@@ -1,6 +1,6 @@
 import { quests, type Quest } from "@/data/quests";
-import tangerinesCover from "@/assets/route-tangerines-jeju.png";
-import makgeolliCover from "@/assets/route-earn-makgeolli.png";
+import tangerinesCover from "@/assets/route-tangerines-jeju.webp";
+import makgeolliCover from "@/assets/route-earn-makgeolli.webp";
 
 export interface QuestRoute {
   id: string;
