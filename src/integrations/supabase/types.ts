@@ -559,6 +559,18 @@ export type Database = {
         }
         Relationships: []
       }
+      quest_popularity: {
+        Row: {
+          quest_id: string
+          recent_viewers: number
+          recent_starters: number
+          recent_completers: number
+          total_viewers: number
+          total_starters: number
+          total_completers: number
+        }
+        Relationships: []
+      }
       public_xp_totals: {
         Row: {
           user_id: string

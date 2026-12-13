@@ -12,6 +12,8 @@ import { selectHomeForYouQuests } from "@/features/quests/homeForYou";
 import { usePublishedQuests } from "@/features/quests/usePublishedQuests";
 import { rankForYouQuests } from "@/features/quests/forYouRecommendations";
 import { useQuestEventSignals } from "@/features/quests/useQuestEventSignals";
+import { useQuestPopularity } from "@/features/quests/useQuestPopularity";
+import { MIN_TRENDING_QUESTS, rankTrendingQuests } from "@/features/quests/trendingQuests";
 import { rankForTodayQuests } from "@/features/quests/forTodayRecommendations";
 import { eventBadge, eventStatus, isTimeLimited, isUnavailableNow } from "@/features/quests/eventAvailability";
 import { distanceKm, formatDistanceKm, useUserLocation } from "@/features/location/userLocation";
@@ -21,7 +23,6 @@ import { levelFromXp } from "@/lib/leveling";
 import { kstDaysBetween } from "@/lib/kstTime";
 import { toast } from "sonner";
 
-const trendingQuests = localQuests;
 const FOR_TODAY_LIMIT = 5;
 const LOCATION_SHEET_SEEN_KEY = "kquest.locationSheetSeen";
 
@@ -72,6 +73,14 @@ const Index = () => {
     isLoading: publishedQuestsLoading,
     isError: publishedQuestsError,
   } = usePublishedQuests();
+  const { data: questPopularity } = useQuestPopularity();
+  // Trending only when real traveler activity backs it; otherwise say what the list really is.
+  const rankedTrending = useMemo(
+    () => publishedQuests && questPopularity ? rankTrendingQuests(publishedQuests, questPopularity, 8) : [],
+    [publishedQuests, questPopularity],
+  );
+  const hasRealTrending = rankedTrending.length >= MIN_TRENDING_QUESTS;
+  const trendingQuests: Quest[] = hasRealTrending ? rankedTrending : localQuests;
   const { data: questEventSignals = [] } = useQuestEventSignals();
   const personalizedPublished = useMemo(
     () => prefs && publishedQuests ? rankForYouQuests(publishedQuests, prefs, questEventSignals, 6, new Date(), recentForYouIds, position) : publishedQuests,
@@ -525,10 +534,10 @@ const Index = () => {
       <div>
         <div className="flex items-center justify-between mb-3 px-5">
           <div className="flex items-center gap-2">
-            <TrendingUp size={18} className="text-secondary" />
-            <h2 className="text-lg font-bold">Trending Quests</h2>
+            {hasRealTrending ? <TrendingUp size={18} className="text-secondary" /> : <Star size={18} className="text-secondary" />}
+            <h2 className="text-lg font-bold">{hasRealTrending ? "Trending Quests" : "Local Favorites"}</h2>
           </div>
-          <button onClick={() => navigate("/quests?view=trending#individual-quests")} className="flex items-center gap-0.5 text-xs font-bold text-primary">
+          <button onClick={() => navigate(hasRealTrending ? "/quests?view=trending#individual-quests" : "/quests?view=favorites#individual-quests")} className="flex items-center gap-0.5 text-xs font-bold text-primary">
             See all <ChevronRight size={14} />
           </button>
         </div>

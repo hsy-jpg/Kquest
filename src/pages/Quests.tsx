@@ -8,6 +8,8 @@ import { quests, difficultyColor, LOCAL_QUEST_IDS, localQuests, type Quest } fro
 import { loadPrefs, recommendedQuests, REGIONS, type Prefs } from "@/lib/personalization";
 import { usePublishedQuests } from "@/features/quests/usePublishedQuests";
 import { useQuestEventSignals } from "@/features/quests/useQuestEventSignals";
+import { useQuestPopularity } from "@/features/quests/useQuestPopularity";
+import { rankTrendingQuests } from "@/features/quests/trendingQuests";
 import { questMatchesRegion, rankForYouQuests } from "@/features/quests/forYouRecommendations";
 import type { SupabaseQuestCard } from "@/features/quests/supabaseQuestAdapter";
 import { questRoutes, type QuestRoute } from "@/data/questRoutes";
@@ -84,7 +86,10 @@ const RouteCard = ({ route, onClick }: { route: QuestRoute; onClick: () => void 
 const Quests = () => {
   const navigate = useNavigate();
   const [searchParams, setSearchParams] = useSearchParams();
-  const trendingView = searchParams.get("view") === "trending";
+  const viewParam = searchParams.get("view");
+  // "trending" = ranked by real traveler activity; "favorites" = curated Local Favorites.
+  const trendingView = viewParam === "trending" || viewParam === "favorites";
+  const realTrendingView = viewParam === "trending";
   const [activeTab, setActiveTab] = useState<string>(() => trendingView ? "Local" : "For You");
   const [shuffleKey, setShuffleKey] = useState(0);
   const { position, status: locationStatus } = useUserLocation();
@@ -94,6 +99,11 @@ const Quests = () => {
   const [regionFilterOpen, setRegionFilterOpen] = useState(false);
   const { data: publishedQuests, isError: publishedQuestsError } = usePublishedQuests();
   const { data: questEvents = [] } = useQuestEventSignals();
+  const { data: questPopularity } = useQuestPopularity();
+  const trendingQuests = useMemo(
+    () => realTrendingView && publishedQuests && questPopularity ? rankTrendingQuests(publishedQuests, questPopularity, 12) : [],
+    [realTrendingView, publishedQuests, questPopularity],
+  );
 
   // "Near me" explains why we need location before the browser prompt appears.
   useEffect(() => {
@@ -157,14 +167,14 @@ const Quests = () => {
     };
     return {
       "For You": forYou,
-      Local: localTabQuests,
+      Local: trendingQuests.length ? uniqueQuests([...trendingQuests, ...localTabQuests]) : localTabQuests,
       Food: categoryQuests("Food"),
       Culture: categoryQuests("Culture"),
       Shopping: categoryQuests("Shopping"),
       Nightlife: categoryQuests("Nightlife"),
       Nature: categoryQuests("Nature"),
     };
-  }, [prefs, publishedQuestsError, regionalQuests, questEvents, selectedRegion, shuffleKey, trendingView, position]);
+  }, [prefs, publishedQuestsError, regionalQuests, questEvents, selectedRegion, shuffleKey, trendingView, position, trendingQuests]);
 
   const displayQuests = [...(categoryMap[activeTab] || [])].sort(() =>
     shuffleKey ? Math.random() - 0.5 : 0
