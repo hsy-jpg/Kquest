@@ -27,7 +27,7 @@ const JoinGroup = () => {
         {isLoading && <p className="text-center text-xs text-muted-foreground py-6">Loading groups...</p>}
         {(groups ?? []).map((g) => {
           const visuals = GROUP_VISUALS[g.name];
-          const displayMembers = (visuals?.baseMembers ?? 0) + g.memberCount;
+          const displayMembers = g.memberCount;
           return (
             <div key={g.id} className="rounded-2xl bg-card border border-border overflow-hidden shadow-sm">
               {visuals ? (
@@ -44,13 +44,6 @@ const JoinGroup = () => {
                 </div>
                 <div className="flex items-center justify-between mt-3">
                   <div className="flex items-center gap-2">
-                    {visuals && (
-                      <div className="flex -space-x-2">
-                        {visuals.avatars.map((a, i) => (
-                          <img key={i} src={a} alt="" className="w-6 h-6 rounded-full border-2 border-card object-cover" />
-                        ))}
-                      </div>
-                    )}
                     <span className="text-xs text-muted-foreground flex items-center gap-1">
                       <Users size={12} /> {displayMembers} member{displayMembers === 1 ? "" : "s"}
                     </span>

@@ -177,9 +177,9 @@ const QuestDetail = () => {
           <div className="flex items-center justify-between">
             <div>
               <p className="font-bold text-sm">Do this with others?</p>
-              <p className="text-xs text-muted-foreground mt-0.5">3 people are doing this quest nearby</p>
+              <p className="text-xs text-muted-foreground mt-0.5">Find travelers to team up with in a group</p>
             </div>
-            <Button variant="outline" size="sm" className="rounded-xl font-bold text-xs gap-1.5">
+            <Button variant="outline" size="sm" className="rounded-xl font-bold text-xs gap-1.5" onClick={() => navigate("/community/groups")}>
               <Users size={14} /> Join Group
             </Button>
           </div>

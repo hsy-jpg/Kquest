@@ -3,24 +3,7 @@ import { ArrowLeft, Send, Users } from "lucide-react";
 import { useNavigate, useParams } from "react-router-dom";
 import { useAuth } from "@/contexts/AuthContext";
 import { useGroupInfo, useGroupMessages, useMyGroups, useSendGroupMessage } from "@/features/social/useGroups";
-import { GROUP_VISUALS } from "@/data/groupVisuals";
-import userSarah from "@/assets/user-sarah.jpg";
-import userYuki from "@/assets/user-yuki.jpg";
-import userTom from "@/assets/user-tom.jpg";
-import userEmma from "@/assets/user-emma.jpg";
-import userCarlos from "@/assets/user-carlos.jpg";
 
-const mockMessages = [
-  { id: "m1", user: "Sarah K.", image: userSarah, text: "Hey everyone! Anyone want to check out Gwangjang Market tonight? 🍜", time: "7:32 PM", self: false },
-  { id: "m2", user: "You", image: userTom, text: "I'm in! What time are you heading there?", time: "7:34 PM", self: true },
-  { id: "m3", user: "Yuki M.", image: userYuki, text: "Count me in too! I've been wanting to try the mung bean pancakes 😋", time: "7:35 PM", self: false },
-  { id: "m4", user: "Emma L.", image: userEmma, text: "Is it far from Myeongdong? I'm staying near there", time: "7:36 PM", self: false },
-  { id: "m5", user: "Sarah K.", image: userSarah, text: "It's just 2 stops on Line 1! Let's meet at 8pm at Exit 7?", time: "7:38 PM", self: false },
-  { id: "m6", user: "Carlos R.", image: userCarlos, text: "Perfect, I'll bring my camera for the food pics 📸", time: "7:39 PM", self: false },
-  { id: "m7", user: "You", image: userTom, text: "Sounds great! See you all there 🙌", time: "7:40 PM", self: true },
-  { id: "m8", user: "Yuki M.", image: userYuki, text: "Should we try the pojangmacha after? I know a great spot nearby!", time: "7:42 PM", self: false },
-  { id: "m9", user: "Emma L.", image: userEmma, text: "Yes!! Night market food is the best 🔥", time: "7:43 PM", self: false },
-];
 
 const GroupChat = () => {
   const { groupId } = useParams();
@@ -52,7 +35,7 @@ const MyGroupsList = () => {
           </div>
         )}
         {(groups ?? []).map((g) => {
-          const displayMembers = (GROUP_VISUALS[g.name]?.baseMembers ?? 0) + g.memberCount;
+          const displayMembers = g.memberCount;
           return (
             <button
               key={g.id}
@@ -107,26 +90,15 @@ const GroupChatRoom = ({ groupId }: { groupId: string }) => {
         <div className="flex-1">
           <p className="text-sm font-bold">{group?.name ?? "Group Chat"}</p>
           <p className="text-[11px] text-muted-foreground">
-            {(group ? (GROUP_VISUALS[group.name]?.baseMembers ?? 0) + group.memberCount : 0)} members
+            {(group?.memberCount ?? 0)} members
           </p>
         </div>
       </div>
 
       <div className="flex-1 overflow-y-auto px-4 py-3 space-y-3">
-        {mockMessages.map((m) => (
-          <div key={m.id} className={`flex gap-2 ${m.self ? "flex-row-reverse" : ""}`}>
-            {!m.self && (
-              <img src={m.image} alt={m.user} className="w-8 h-8 rounded-full object-cover shrink-0 mt-1" />
-            )}
-            <div className={`max-w-[75%] ${m.self ? "items-end" : ""}`}>
-              {!m.self && <p className="text-[11px] font-semibold text-muted-foreground mb-0.5">{m.user}</p>}
-              <div className={`rounded-2xl px-3 py-2 text-sm ${m.self ? "bg-primary text-primary-foreground rounded-br-md" : "bg-muted rounded-bl-md"}`}>
-                {m.text}
-              </div>
-              <p className={`text-[10px] text-muted-foreground mt-0.5 ${m.self ? "text-right" : ""}`}>{m.time}</p>
-            </div>
-          </div>
-        ))}
+        {messages && messages.length === 0 && (
+          <p className="py-10 text-center text-xs text-muted-foreground">No messages yet. Say hi to the group! 👋</p>
+        )}
         {(messages ?? []).map((m) => {
           const self = m.userId === user?.id;
           return (

@@ -1,5 +1,6 @@
 import { useRef, useState } from "react";
-import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger } from "@/components/ui/dropdown-menu";
+import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuSeparator, DropdownMenuTrigger } from "@/components/ui/dropdown-menu";
+import DeleteAccountDialog from "@/components/DeleteAccountDialog";
 import { useNavigate } from "react-router-dom";
 import { Award, Flame, MapPin, Zap, Camera, Users, Heart, Settings, PenLine, LogIn, Shirt, ChevronRight } from "lucide-react";
 import { Progress } from "@/components/ui/progress";
@@ -29,6 +30,7 @@ const Profile = () => {
   const createJournalEntry = useCreateJournalEntry();
 
   const [showJournalForm, setShowJournalForm] = useState(false);
+  const [deleteOpen, setDeleteOpen] = useState(false);
   const [journalText, setJournalText] = useState("");
   const [journalPhoto, setJournalPhoto] = useState<File | null>(null);
   const [journalPhotoPreview, setJournalPhotoPreview] = useState<string | null>(null);
@@ -73,8 +75,13 @@ const Profile = () => {
           <DropdownMenuContent align="end">
             <DropdownMenuItem onSelect={() => navigate("/privacy")}>Privacy Policy</DropdownMenuItem>
             <DropdownMenuItem onSelect={() => navigate("/terms")}>Terms of Service</DropdownMenuItem>
+            <DropdownMenuSeparator />
+            <DropdownMenuItem className="text-destructive focus:text-destructive" onSelect={() => setDeleteOpen(true)}>
+              Delete account
+            </DropdownMenuItem>
           </DropdownMenuContent>
         </DropdownMenu>
+        <DeleteAccountDialog open={deleteOpen} onOpenChange={setDeleteOpen} />
       </div>
 
       {/* Avatar & Info */}

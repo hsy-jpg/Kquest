@@ -1,5 +1,6 @@
 import { useEffect, useState } from "react";
 import { Link, useNavigate, useSearchParams } from "react-router-dom";
+import { MIN_PASSWORD_LENGTH, validateNewPassword } from "@/lib/passwordCheck";
 import { ArrowLeft, KeyRound, LogIn, MailCheck, UserPlus } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -31,6 +32,8 @@ const Login = () => {
     setError(null);
     setSubmitting(true);
     try {
+      const problem = await validateNewPassword(password);
+      if (problem) throw new Error(problem);
       await signUp(email, password);
       navigate("/profile");
     } catch (err) {
@@ -78,6 +81,8 @@ const Login = () => {
     }
     setSubmitting(true);
     try {
+      const problem = await validateNewPassword(password);
+      if (problem) throw new Error(problem);
       await updatePassword(password);
       setPasswordUpdated(true);
     } catch (err) {
@@ -123,11 +128,11 @@ const Login = () => {
                 </div>
                 <div className="space-y-1.5">
                   <Label htmlFor="new-password">New password</Label>
-                  <Input id="new-password" type="password" required minLength={6} value={password} onChange={(e) => setPassword(e.target.value)} />
+                  <Input id="new-password" type="password" required minLength={MIN_PASSWORD_LENGTH} value={password} onChange={(e) => setPassword(e.target.value)} />
                 </div>
                 <div className="space-y-1.5">
                   <Label htmlFor="confirm-password">Confirm password</Label>
-                  <Input id="confirm-password" type="password" required minLength={6} value={confirmPassword} onChange={(e) => setConfirmPassword(e.target.value)} />
+                  <Input id="confirm-password" type="password" required minLength={MIN_PASSWORD_LENGTH} value={confirmPassword} onChange={(e) => setConfirmPassword(e.target.value)} />
                 </div>
                 {error && <p role="alert" className="text-xs text-destructive">{error}</p>}
                 <Button type="submit" className="w-full rounded-xl h-12 font-bold" disabled={submitting}>
@@ -189,7 +194,7 @@ const Login = () => {
                   id="signup-password"
                   type="password"
                   required
-                  minLength={6}
+                  minLength={MIN_PASSWORD_LENGTH}
                   value={password}
                   onChange={(e) => setPassword(e.target.value)}
                 />

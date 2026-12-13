@@ -19,6 +19,7 @@ import LocationPermissionSheet from "@/components/LocationPermissionSheet";
 import { useProfile } from "@/features/profile/useProfile";
 import { levelFromXp } from "@/lib/leveling";
 import { kstDaysBetween } from "@/lib/kstTime";
+import { toast } from "sonner";
 
 const trendingQuests = localQuests;
 const FOR_TODAY_LIMIT = 5;
@@ -128,6 +129,13 @@ const Index = () => {
     } catch { /* private mode */ }
     setLocationSheetOpen(true);
   }, [wantsNearby, position, userLocation.status]);
+
+  useEffect(() => {
+    const params = new URLSearchParams(location.search);
+    if (!params.has("account-deleted")) return;
+    toast.success("Your account and data were deleted.");
+    navigate("/", { replace: true });
+  }, [location.search, navigate]);
 
   useEffect(() => {
     if (location.hash !== "#for-you") return;

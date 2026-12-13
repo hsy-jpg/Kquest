@@ -50,14 +50,15 @@ export const PrivacyPolicy = () => (
         <li><b>Supabase</b> (database, authentication and photo storage; servers in the Mumbai, India region).</li>
         <li><b>Vercel</b> (app hosting).</li>
         <li><b>Google</b> (Gemini API to check quest photos; Google Maps to display the map, which receives your IP address when the map loads).</li>
+        <li><b>Have I Been Pwned</b> (when you set a password, your browser sends only the first 5 characters of a hash of it to check for known breaches; the password itself never leaves your device).</li>
       </ul>
       <p>Using these services means your data is transferred to and stored outside Korea. We do not sell your personal information.</p>
     </Section>
     <Section title="What others can see">
-      <p>Your display name, flag, XP, journal posts and comments are visible to other signed-in travelers. Quest proof photos are stored at links that anyone with the link can open, so avoid photographing faces or personal documents.</p>
+      <p>Your display name, flag, XP, journal posts and comments are visible to other signed-in travelers. Photos you add to journal posts are public to anyone with the link. Quest proof photos and quest ideas you submit are private: only you and our staff can see them.</p>
     </Section>
     <Section title="How long we keep it">
-      <p>We keep your data while your account exists. When you ask us to delete your account, we delete your profile, photos and activity within 30 days, except where the law requires us to keep records.</p>
+      <p>We keep your data while your account exists. You can delete your account at any time in Profile → Settings (⚙️) → Delete account. This immediately and permanently deletes your profile, photos, posts and activity. Copies in our providers' backups are removed when those backups expire.</p>
     </Section>
     <Section title="Your rights">
       <p>You can ask to access, correct, delete or stop the processing of your personal information by contacting {contactLine()}. K-Quest is not intended for children under 14.</p>

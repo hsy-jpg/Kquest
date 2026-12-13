@@ -6,49 +6,7 @@ import { Textarea } from "@/components/ui/textarea";
 import { quests } from "@/data/quests";
 import { usePublishedQuest } from "@/features/quests/usePublishedQuests";
 import { useQuestReviews, useSubmitQuestReview } from "@/features/quests/useQuestReviews";
-import userSarah from "@/assets/user-sarah.jpg";
-import userYuki from "@/assets/user-yuki.jpg";
-import userTom from "@/assets/user-tom.jpg";
-import userEmma from "@/assets/user-emma.jpg";
-import userCarlos from "@/assets/user-carlos.jpg";
 
-const sampleReviews = [
-  {
-    name: "Sarah M.",
-    avatar: userSarah,
-    rating: 5,
-    text: "This was SO fun! We spent way longer than expected because we kept trying new foods. Highly recommend going with friends.",
-    date: "2 days ago",
-  },
-  {
-    name: "Yuki T.",
-    avatar: userYuki,
-    rating: 4,
-    text: "Great quest! The mission was clear and easy to follow. Only wish it was a bit longer. Loved the photo challenge part!",
-    date: "3 days ago",
-  },
-  {
-    name: "Tom W.",
-    avatar: userTom,
-    rating: 5,
-    text: "Best experience I've had in Seoul so far. Felt like a real adventure, not just a tourist checklist. 10/10 would do again.",
-    date: "5 days ago",
-  },
-  {
-    name: "Emma L.",
-    avatar: userEmma,
-    rating: 4,
-    text: "Really cool concept! The locals were super friendly when they saw what we were doing. Made some great memories.",
-    date: "1 week ago",
-  },
-  {
-    name: "Carlos R.",
-    avatar: userCarlos,
-    rating: 5,
-    text: "My favorite quest on the app! Discovered places I never would have found on my own. The XP reward was a nice bonus 😄",
-    date: "1 week ago",
-  },
-];
 
 const QuestReview = () => {
   const { id } = useParams();
@@ -168,6 +126,11 @@ const QuestReview = () => {
         <div>
           <p className="font-bold text-sm mb-3">What others are saying</p>
           <div className="space-y-3">
+            {realReviews && realReviews.length === 0 && (
+              <p className="rounded-xl border border-dashed border-border bg-card p-4 text-center text-xs text-muted-foreground">
+                No reviews yet. Yours will be the first!
+              </p>
+            )}
             {(realReviews ?? []).map((r) => (
               <div key={r.id} className="rounded-xl bg-card border border-border p-3.5 shadow-sm">
                 <div className="flex items-center gap-2.5 mb-2">
@@ -185,23 +148,6 @@ const QuestReview = () => {
                   </div>
                 </div>
                 <p className="text-xs text-muted-foreground leading-relaxed">{r.reviewText}</p>
-              </div>
-            ))}
-            {sampleReviews.map((r, i) => (
-              <div key={i} className="rounded-xl bg-card border border-border p-3.5 shadow-sm">
-                <div className="flex items-center gap-2.5 mb-2">
-                  <img src={r.avatar} alt={r.name} className="h-8 w-8 rounded-full object-cover" />
-                  <div className="flex-1">
-                    <p className="text-xs font-bold">{r.name}</p>
-                    <p className="text-[10px] text-muted-foreground">{r.date}</p>
-                  </div>
-                  <div className="flex items-center gap-0.5">
-                    {[1, 2, 3, 4, 5].map((s) => (
-                      <Star key={s} size={13} className={s <= r.rating ? "text-[hsl(38_95%_55%)] fill-[hsl(38_95%_55%)]" : "text-muted-foreground/30"} />
-                    ))}
-                  </div>
-                </div>
-                <p className="text-xs text-muted-foreground leading-relaxed">{r.text}</p>
               </div>
             ))}
           </div>
