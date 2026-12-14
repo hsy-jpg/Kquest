@@ -73,6 +73,7 @@ const Profile = () => {
             </button>
           </DropdownMenuTrigger>
           <DropdownMenuContent align="end">
+            <DropdownMenuItem onSelect={() => { window.location.href = "/guide.html"; }}>How to use K-Quest</DropdownMenuItem>
             <DropdownMenuItem onSelect={() => navigate("/privacy")}>Privacy Policy</DropdownMenuItem>
             <DropdownMenuItem onSelect={() => navigate("/terms")}>Terms of Service</DropdownMenuItem>
             <DropdownMenuSeparator />

@@ -259,6 +259,9 @@ const PhotoVerify = () => {
           <p className="text-xs text-muted-foreground leading-relaxed">
             {publishedQuest?.proofRequirement ?? quest.mission}
           </p>
+          <a href="/guide.html#photo-tips" className="mt-2 inline-block text-xs font-bold text-primary underline underline-offset-2">
+            Tips for a photo that passes
+          </a>
           {aiCheck && verification?.verificationCriteria && (
             <div className="mt-4 rounded-xl border border-primary/20 bg-primary/5 px-3 py-2.5 text-left">
               <p className="flex items-center gap-1.5 text-xs font-bold text-primary">
