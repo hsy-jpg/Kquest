@@ -102,12 +102,42 @@ summary::after{content:"+";position:absolute;right:6px;top:14px;font-size:26px;c
 details[open] summary::after{content:"–"}
 details p{padding:0 0 18px;color:var(--soft);max-width:68ch}
 
+.alt{background:var(--blue2)}
+.shots{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:18px;margin-top:32px}
+.shot{background:var(--card);border-radius:20px;overflow:hidden;border:1px solid var(--line)}
+.shot .pic{position:relative;aspect-ratio:4/3;overflow:hidden;background:#222}
+.shot .pic img{width:100%;height:100%;object-fit:cover}
+.shot.dark img{filter:brightness(.22) contrast(.9)}
+.shot.blur img{filter:blur(7px);transform:scale(1.08)}
+.shot.cut img{object-position:0 0;transform:scale(2.6);transform-origin:0 0}
+.shot .mark{position:absolute;top:10px;left:10px;display:inline-flex;align-items:center;gap:6px;padding:4px 12px;border-radius:999px;font:700 14px Outfit,sans-serif;color:#fff;background:#d93636}
+.shot.good .mark{background:#1f8a4c}
+.shot div.t{padding:14px 16px}
+.shot b{display:block}
+.shot span.s{color:var(--soft);font-size:15px}
+.rules{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px 32px;margin-top:28px;padding:0;list-style:none}
+.rules li{padding-left:18px;position:relative}
+.rules li::before{content:"";position:absolute;left:0;top:.62em;width:8px;height:8px;border-radius:50%;background:var(--orange)}
+.cards{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:20px;margin-top:32px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:22px;padding:22px}
+.tabs .card{background:var(--bg)}
+.card h3{margin-bottom:10px}
+.card p,.card li{color:var(--soft)}
+.card ul{margin:8px 0 0;padding-left:20px;display:grid;gap:6px}
+.flow{list-style:none;padding:0;margin:32px 0 0;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:18px;counter-reset:f}
+.flow li{counter-increment:f;background:var(--card);border:1px solid var(--line);border-radius:20px;padding:20px}
+.flow li::before{content:counter(f);display:inline-grid;place-items:center;width:34px;height:34px;border-radius:50%;background:var(--orange);color:#fff;font:800 18px Outfit,sans-serif;margin-bottom:10px}
+.flow li>b{display:block;font-family:Outfit,sans-serif;font-size:18px}
+.flow span{color:var(--soft)}
+.src{margin-top:22px;font-size:14px;color:var(--soft)}
+.src a,.lead a{color:var(--blue)}
 .end{background:var(--deep);color:#fff;text-align:center}
 .end .lead{color:#dbe5ff;margin:14px auto 0}
 .end .btn{background:var(--orange);margin-top:28px}
 footer{padding:26px max(5vw,16px);text-align:center;font-size:14px;color:var(--soft)}
 
 @media(max-width:900px){
+ .shots,.flow{grid-template-columns:repeat(2,minmax(0,1fr))}
  .hero .wrap{grid-template-columns:1fr}
  .steps{grid-template-columns:repeat(2,minmax(0,1fr))}
  .more{grid-template-columns:repeat(2,minmax(0,1fr))}
@@ -117,7 +147,7 @@ footer{padding:26px max(5vw,16px);text-align:center;font-size:14px;color:var(--s
 @media(max-width:600px){
  .tab{grid-template-columns:1fr}
  .tab .phone{width:72%;margin:0 auto}
- .more{grid-template-columns:1fr}
+ .more,.cards,.rules{grid-template-columns:1fr}
  .steps{gap:28px 16px}
 }
 </style>
@@ -131,10 +161,14 @@ footer{padding:26px max(5vw,16px);text-align:center;font-size:14px;color:var(--s
  </div>
  <nav class="scroll" aria-label="Sections">
   <a href="#start">Quick start</a>
+  <a href="#photo-tips">Photo tips</a>
   <a href="#tabs">The 5 tabs</a>
   <a href="#quest">Inside a quest</a>
   <a href="#more">More to try</a>
+  <a href="#perks">Store perks</a>
+  <a href="#korea">Korea basics</a>
   <a href="#icons">Icons</a>
+  <a href="#privacy">Privacy</a>
   <a href="#faq">FAQ</a>
  </nav>
 </header>
@@ -189,9 +223,29 @@ footer{padding:26px max(5vw,16px);text-align:center;font-size:14px;color:var(--s
     <div class="phone"><img src="guide/verify.jpg" alt="Upload Photo screen with What to capture instructions"></div>
     <span class="num">4</span>
     <h3>Prove it with a photo</h3>
-    <p>Upload a photo that shows <b>What to capture</b>. AI checks it in a few seconds. You earn XP and a new item for your tiger. Not accepted? Read the tip and try again.</p>
+    <p>Upload a photo that shows <b>What to capture</b>. AI checks it in a few seconds. You earn XP and a new item for your tiger. Not accepted? Read the tip and try again. See <a href="#photo-tips">photo tips</a>.</p>
    </div>
   </div>
+ </div>
+</section>
+
+<section class="band alt" id="photo-tips">
+ <div class="wrap">
+  <h2>Take a photo that passes</h2>
+  <p class="lead">An AI checks one thing: is the thing in <b>What to capture</b> clearly in your photo? Any normal angle is fine. These are the photos that fail.</p>
+  <div class="shots">
+   <div class="shot good"><div class="pic"><img src="guide/photo-example.jpg" alt="A clear, bright photo of a bowl of ramyeon"><span class="mark">Passes</span></div><div class="t"><b>Clear and bright</b><span class="s">The ramyeon fills the frame and is easy to see.</span></div></div>
+   <div class="shot dark"><div class="pic"><img src="guide/photo-example.jpg" alt="The same photo, almost black"><span class="mark">Fails</span></div><div class="t"><b>Too dark</b><span class="s">Turn on a light or move near a window.</span></div></div>
+   <div class="shot blur"><div class="pic"><img src="guide/photo-example.jpg" alt="The same photo, blurry"><span class="mark">Fails</span></div><div class="t"><b>Blurry</b><span class="s">Hold still and tap the screen to focus.</span></div></div>
+   <div class="shot cut"><div class="pic"><img src="guide/photo-example.jpg" alt="A close-up corner where the ramyeon cannot be seen"><span class="mark">Fails</span></div><div class="t"><b>Subject cut off</b><span class="s">Step back so the whole thing is in the photo.</span></div></div>
+  </div>
+  <ul class="rules">
+   <li><b>Read What to capture first.</b> It tells you exactly what the photo must show.</li>
+   <li><b>Take a new photo.</b> Screenshots of other photos or of a screen are not accepted.</li>
+   <li><b>One thing in focus.</b> Put the quest item in the middle, not hidden behind other things.</li>
+   <li><b>Ask before photographing people.</b> You never need a stranger's face to pass.</li>
+  </ul>
+  <p class="src">The examples are one photo, darkened, blurred and cropped to show each problem.</p>
  </div>
 </section>
 
@@ -329,10 +383,58 @@ footer{padding:26px max(5vw,16px);text-align:center;font-size:14px;color:var(--s
    </div>
    <div class="feat plain">
     <h3>Partner stores</h3>
-    <p>Neighborhood shops that welcome K-Quest travelers. Some have a small thank-you for you when you visit. Open them from <b>Explore</b>, then <b>Partner stores</b>.</p>
-    <p>New stores are joining now, so check back often.</p>
+    <p>Neighborhood shops that welcome K-Quest travelers. Some have a small thank-you for you when you visit.</p>
+    <p><a href="#perks">How to use a store perk</a></p>
    </div>
   </div>
+ </div>
+</section>
+
+<section class="band" id="perks">
+ <div class="wrap">
+  <h2>Use a partner store perk</h2>
+  <p class="lead">Some partner stores give K-Quest travelers a small thank-you, like a free topping or a discount. Each store decides its own perk.</p>
+  <ol class="flow">
+   <li><b>Find the store</b><span>Go to Explore and tap <b>Partner stores</b>, or look for "Partner store" on a quest page.</span></li>
+   <li><b>Check the perk</b><span>Open the store. If it has one, you will see a <b>Traveler benefit</b> box with what you get.</span></li>
+   <li><b>Show it before you pay</b><span>Show the Traveler benefit on your phone to the staff when you order.</span></li>
+   <li><b>Do the quest there</b><span>Under <b>Quests here</b>, start the store's quest to earn XP too.</span></li>
+  </ol>
+  <p class="src">No perk listed? The store still welcomes you. Say hi and tell them you found them on K-Quest. New stores are joining, so check back often.</p>
+ </div>
+</section>
+
+<section class="band tabs" id="korea">
+ <div class="wrap">
+  <h2>Getting around Korea</h2>
+  <p class="lead">The basics that make every quest easier: transit, paying, maps and phone numbers.</p>
+  <div class="cards">
+   <div class="card">
+    <h3>Transit card</h3>
+    <p>Buy a <b>T-money</b> card at a convenience store (GS25, CU, 7-Eleven) for 3,000 to 5,000 won and top it up at subway machines. Tap it on subway gates and buses.</p>
+    <ul>
+     <li>Since March 17, 2026, Seoul subway kiosks take foreign credit and debit cards to buy and top up passes such as the Climate Card, with a 3.7% fee.</li>
+     <li>With an iPhone and a Mastercard, the MobileTmoney app lets you tap your phone (since April 9, 2026). On Android, try the KOREA TOUR CARD app.</li>
+    </ul>
+   </div>
+   <div class="card">
+    <h3>Paying</h3>
+    <p>Most shops, cafes and convenience stores take foreign Visa and Mastercard cards. Carry some cash for small market stalls and street food.</p>
+    <ul>
+     <li>K-Quest never takes payment. You pay the place directly.</li>
+     <li>Quest pages list a <b>Budget</b>, so you know about how much to bring.</li>
+    </ul>
+   </div>
+   <div class="card">
+    <h3>Maps</h3>
+    <p>Google Maps is weak for walking and transit directions in Korea. Use <b>Naver Map</b> or <b>Kakao Map</b>, which have English settings. Every quest page has buttons that open them.</p>
+   </div>
+   <div class="card">
+    <h3>No Korean phone number?</h3>
+    <p>You don't need one for K-Quest: sign up with email. Some Korean apps and bookings ask for a Korean number, so use Join Group on a quest page to go with someone who can help.</p>
+   </div>
+  </div>
+  <p class="src">Sources: <a href="https://english.visitkorea.or.kr/svc/contents/contentsView.do?vcontsId=140663">VISITKOREA, Tmoney card</a> · <a href="https://www.thestar.com.my/aseanplus/aseanplus-news/2026/03/16/seouls-subway-ticket-kiosks-to-accept-overseas-cards-from-march-17">The Star, Seoul subway kiosks accept overseas cards (Mar 2026)</a> · <a href="https://www.mastercard.com/news/ap/en/newsroom/press-releases/en/2026/mastercard-makes-getting-around-korea-easier-for-international-travelers-with-iphone/">Mastercard, transit with iPhone (Apr 2026)</a> · <a href="https://sg.trip.com/guide/phone/naver-map.html">Trip.com, Naver Map in English</a></p>
  </div>
 </section>
 
@@ -352,6 +454,19 @@ footer{padding:26px max(5vw,16px);text-align:center;font-size:14px;color:var(--s
  </div>
 </section>
 
+<section class="band alt" id="privacy">
+ <div class="wrap">
+  <h2>Your data and privacy</h2>
+  <p class="lead">The short version of what K-Quest keeps and why. The full text is in the <a href="https://kquest-rose.vercel.app/privacy">Privacy Policy</a>.</p>
+  <div class="cards">
+   <div class="card"><h3>Quest photos stay private</h3><p>Photos you upload as proof are used to check that you finished the quest. An AI model checks them and our staff may review them. Only you and our staff can see them.</p></div>
+   <div class="card"><h3>Your location stays on your phone</h3><p>Location is optional. It is used on your device to sort quests by distance, and it is never sent to our servers or tracked in the background. Say no and pick a region instead.</p></div>
+   <div class="card"><h3>What others can see</h3><p>Your display name, flag, XP, journal posts and comments are visible to other travelers. Photos you add to journal posts can be opened by anyone with the link.</p></div>
+   <div class="card"><h3>Delete everything, anytime</h3><p>Go to <b>Profile</b>, tap the gear icon, then <b>Delete account</b>. Your profile, photos, posts and activity are deleted right away. We never sell your personal information.</p></div>
+  </div>
+ </div>
+</section>
+
 <section class="band tabs" id="faq">
  <div class="wrap">
   <h2>Questions people ask</h2>
@@ -360,9 +475,9 @@ footer{padding:26px max(5vw,16px);text-align:center;font-size:14px;color:var(--s
    <details><summary>Is it free?</summary><p>Yes, K-Quest is free. You only pay for what you eat, buy or book at the place itself. There is no booking or payment inside the app yet.</p></details>
    <details><summary>Do I need a Korean phone number?</summary><p>No. You sign up with an email address and a password.</p></details>
    <details><summary>I don't speak Korean. Will I be OK?</summary><p>Yes. Directions, tips, budget and hours are in English. Use Sign Translation on the quest page to understand Korean signs and menus.</p></details>
-   <details><summary>Why does it ask for my location?</summary><p>To show quests near you and how far away they are. If you say no, you can still pick a city or region yourself.</p></details>
+   <details><summary>Why does it ask for my location?</summary><p>To show quests near you and how far away they are. It stays on your phone. If you say no, you can still pick a city or region yourself. See <a href="#privacy">Privacy</a>.</p></details>
    <details><summary>Can I go alone?</summary><p>Yes, every quest works solo. If you want company, tap Join Group on the quest page or open Community.</p></details>
-   <details><summary>My photo was not accepted. What now?</summary><p>Check What to capture on the upload screen and make sure the main thing is clearly in the picture, with good light. Read the tip K-Quest gives you, then tap Try Again.</p></details>
+   <details><summary>My photo was not accepted. What now?</summary><p>Read the tip K-Quest gives you, then tap Try Again. Most failed photos are too dark, blurry or cut off. See <a href="#photo-tips">photo tips</a>.</p></details>
    <details><summary>How do I plan a trip with K-Quest?</summary><p>Tap the heart on quests you like. Then go to Profile and drag them into Day 1, Day 2 or Day 3 under My Trip Schedule.</p></details>
   </div>
  </div>
