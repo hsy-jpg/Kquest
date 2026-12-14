@@ -1,4 +1,4 @@
-const CACHE_NAME = "kquest-app-shell-v1";
+const CACHE_NAME = "kquest-app-shell-v2";
 const APP_SHELL = [
   "/",
   "/index.html",
@@ -29,6 +29,10 @@ self.addEventListener("fetch", (event) => {
 
   const url = new URL(request.url);
   if (url.origin !== self.location.origin) return;
+
+  // Static pages such as /guide.html and /welcome.html are separate documents:
+  // let them load normally instead of caching them as the app shell.
+  if (request.mode === "navigate" && /\.html$/.test(url.pathname) && url.pathname !== "/index.html") return;
 
   if (request.mode === "navigate") {
     event.respondWith(

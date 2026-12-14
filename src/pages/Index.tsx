@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useState } from "react";
 import { useLocation, useNavigate } from "react-router-dom";
-import { Flame, Zap, Clock, MapPin, ChevronRight, TrendingUp, Star, Sparkles, SlidersHorizontal, Navigation } from "lucide-react";
+import { Flame, Zap, HelpCircle, Clock, MapPin, ChevronRight, TrendingUp, Star, Sparkles, SlidersHorizontal, Navigation } from "lucide-react";
 import { Progress } from "@/components/ui/progress";
 import { Button } from "@/components/ui/button";
 import { quests, difficultyColor, localQuests, type Quest } from "@/data/quests";
@@ -174,6 +174,15 @@ const Index = () => {
           />
         </div>
         <div className="flex items-center gap-2">
+          {/* Static guide page in /public, so a full page load rather than a router link. */}
+          <a
+            href="/guide.html"
+            aria-label="How to use K-Quest"
+            title="How to use K-Quest"
+            className="flex h-7 w-7 items-center justify-center rounded-full bg-card border border-border text-muted-foreground shadow-sm"
+          >
+            <HelpCircle size={15} strokeWidth={2.5} />
+          </a>
           <div className="flex items-center gap-1 rounded-full bg-card border border-border px-2 py-1 text-primary shadow-sm">
             <Flame size={14} strokeWidth={2.5} />
             <span className="text-xs font-extrabold" aria-label={`${streak} day streak`}>{streak}</span>
