@@ -189,7 +189,7 @@ const Index = () => {
           </div>
           <div className="flex items-center gap-1 rounded-full bg-card border border-border px-2 py-1 text-xp shadow-sm">
             <Zap size={14} strokeWidth={2.5} />
-            <span className="text-xs font-extrabold" aria-label={`${totalXp} XP`}>{totalXp}</span>
+            <span className="text-xs font-extrabold" >{totalXp} XP</span>
           </div>
         </div>
       </div>
@@ -227,7 +227,7 @@ const Index = () => {
               {prefs && prefs.region !== "near" && prefs.region !== "korea" ? `Let's discover ${labelFor(REGIONS, prefs.region).replace(/^\S+\s/, "")}` : "Let's discover Korea"} 🌸
             </p>
             <div className="mt-2 rounded-full bg-white/70 backdrop-blur p-1 pl-3 flex items-center gap-2">
-              <span className="text-[10px] font-extrabold text-primary">EXP</span>
+              <span className="text-[10px] font-extrabold text-primary">XP</span>
               <div className="flex-1 h-2 rounded-full bg-white/80 overflow-hidden">
                 <div className="h-full rounded-full bg-gradient-to-r from-primary to-[hsl(var(--korean-deep))]" style={{ width: `${level.progressPct}%` }} />
               </div>
@@ -433,7 +433,7 @@ const Index = () => {
                         {q.difficulty}
                       </span>
                       <span className="flex items-center gap-0.5 text-xp text-xs font-bold">
-                        <Zap size={12} /> {q.xp}
+                        <Zap size={12} /> {q.xp} XP
                       </span>
                     </div>
                   </div>
@@ -515,7 +515,7 @@ const Index = () => {
                 />
                 <div className="absolute inset-0 bg-gradient-to-t from-foreground/75 via-foreground/20 to-transparent" />
                 <span className="absolute top-2 right-2 flex items-center gap-1 text-xp bg-card/90 backdrop-blur-sm text-[10px] font-extrabold px-2 py-0.5 rounded-full">
-                  <Zap size={11} /> {q.xp}
+                  <Zap size={11} /> {q.xp} XP
                 </span>
                 <div className="absolute bottom-2 left-2 right-2">
                   <p className="font-extrabold text-sm text-primary-foreground leading-tight">
@@ -578,7 +578,7 @@ const Index = () => {
                     {q.difficulty}
                   </span>
                   <span className="flex items-center gap-0.5 text-xp text-xs font-bold">
-                    <Zap size={12} /> {q.xp}
+                    <Zap size={12} /> {q.xp} XP
                   </span>
                 </div>
               </div>
