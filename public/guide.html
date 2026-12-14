@@ -1,0 +1,384 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>K-Quest user guide</title>
+<meta name="claude:search" content="An illustrated English user guide for the K-Quest app. It walks a new user through finishing a first quest in four steps, then explains each of the five bottom tabs, the parts of a quest page, extra features and the icons, with real app screenshots in phone frames. Also called a how-to, manual, help center or getting-started guide.">
+<meta name="description" content="How to use K-Quest: your first quest in 4 steps, every menu explained, icons and FAQ.">
+<meta name="theme-color" content="#2f5fe0">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Outfit:wght@500;700;800&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#f4f7ff,#0c1530);--ink:light-dark(#0f1b3d,#eef2ff);--soft:light-dark(#4a587a,#b6c1e3);--blue:#2f5fe0;--blue2:light-dark(#e3eaff,#18265a);--card:light-dark(#fff,#132049);--line:light-dark(#d6dff7,#26356b);--orange:#ff8a1f;--deep:#1b3a9e}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html{scroll-padding-top:72px;scroll-behavior:smooth}
+@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 Inter,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:Outfit,Inter,sans-serif;line-height:1.08;margin:0}
+h1{font-size:clamp(36px,6vw,56px);font-weight:800}
+h2{font-size:clamp(28px,4vw,42px);font-weight:800}
+h3{font-size:20px;font-weight:700}
+p{margin:0}
+a{color:inherit}
+img{max-width:100%;display:block}
+.band{padding:clamp(40px,6vw,88px) max(5vw,16px)}
+.wrap{max-width:1180px;margin:0 auto}
+.lead{font-size:18px;color:var(--soft);max-width:62ch;margin-top:14px}
+.btn{display:inline-flex;align-items:center;gap:8px;min-height:48px;padding:0 22px;border-radius:999px;font-weight:600;text-decoration:none;background:var(--blue);color:#fff}
+.btn.ghost{background:transparent;border:2px solid currentColor}
+.btn:focus-visible,a:focus-visible,summary:focus-visible{outline:3px solid var(--orange);outline-offset:3px}
+
+/* top bar */
+header{position:sticky;top:0;z-index:5;background:color-mix(in srgb,var(--bg) 88%,transparent);backdrop-filter:blur(10px);border-bottom:1px solid var(--line)}
+.bar{max-width:1180px;margin:0 auto;padding:10px max(5vw,16px);display:flex;align-items:center;gap:16px}
+.brand{font:800 20px Outfit,sans-serif;text-decoration:none;display:flex;align-items:center;gap:6px}
+.brand b{color:var(--blue)}
+.bar .btn{margin-left:auto;min-height:40px;padding:0 16px;font-size:14px}
+.scroll{overflow-x:auto;display:flex;gap:6px;padding:0 max(5vw,16px) 10px;max-width:1180px;margin:0 auto;scrollbar-width:none}
+.scroll a{flex:none;text-decoration:none;font-size:14px;font-weight:600;padding:6px 14px;border-radius:999px;background:var(--blue2)}
+
+/* hero */
+.hero{background:var(--blue);color:#fff;position:relative;overflow:hidden}
+.hero .wrap{position:relative;display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,.9fr);gap:40px;align-items:center}
+.hero .lead{color:#dbe5ff}
+.hero .btn{background:#fff;color:var(--blue)}
+.hero .btn.ghost{background:transparent;color:#fff}
+.cta{display:flex;flex-wrap:wrap;gap:12px;margin-top:28px}
+.facts{display:flex;flex-wrap:wrap;gap:10px 28px;margin-top:32px;font-size:15px;color:#dbe5ff}
+.facts strong{display:block;font:800 30px Outfit,sans-serif;color:#fff}
+.stage{position:relative;display:flex;justify-content:center;padding-bottom:12px}
+.stage .phone{width:min(300px,70vw);transform:rotate(3deg)}
+.stage .tiger{position:absolute;left:0;bottom:-4px;width:min(170px,32vw);filter:drop-shadow(0 12px 18px rgba(0,0,0,.25))}
+.sun{position:absolute;right:-120px;top:-140px;width:420px;height:420px;border-radius:50%;background:#4b7bf0}
+
+/* phone frame */
+.phone{border:7px solid #0f1b3d;border-radius:34px;overflow:hidden;background:#0f1b3d;box-shadow:0 18px 40px rgba(15,27,61,.25)}
+.phone img{width:100%;aspect-ratio:390/844;object-fit:cover;object-position:top}
+
+/* steps */
+.steps{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:24px;margin-top:40px}
+.step .num{display:inline-grid;place-items:center;width:40px;height:40px;border-radius:50%;background:var(--orange);color:#fff;font:800 20px Outfit,sans-serif;margin:18px 0 10px}
+.step p{color:var(--soft);margin-top:6px}
+
+/* tabs */
+.tabs{background:var(--card)}
+.tab{display:grid;grid-template-columns:minmax(0,260px) minmax(0,1fr);gap:clamp(24px,5vw,64px);align-items:center;padding:36px 0;border-top:1px solid var(--line)}
+.tab:first-of-type{border-top:0}
+.tag{display:inline-flex;align-items:center;gap:8px;font-weight:700;color:var(--blue);margin-bottom:8px}
+.tag svg{width:22px;height:22px}
+.tab ul,.parts{list-style:none;padding:0;margin:16px 0 0;display:grid;gap:12px}
+.tab li,.parts li{padding-left:18px;position:relative}
+.tab li::before,.parts li::before{content:"";position:absolute;left:0;top:.62em;width:8px;height:8px;border-radius:50%;background:var(--orange)}
+li b{font-weight:600}
+.note{margin-top:14px;font-size:14px;color:var(--soft)}
+
+/* anatomy */
+.anat{display:grid;grid-template-columns:repeat(2,minmax(0,250px)) minmax(0,1fr);gap:28px;align-items:start;margin-top:36px}
+.anat .parts{margin:0}
+
+/* more */
+.more{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:28px;margin-top:36px}
+.feat{background:var(--card);border:1px solid var(--line);border-radius:24px;padding:22px;display:flex;flex-direction:column;gap:12px}
+.feat .phone{width:72%;margin:0 auto 6px;border-width:5px;border-radius:26px}
+.feat p{color:var(--soft)}
+.feat.plain{justify-content:center}
+
+/* icons */
+.icons{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:14px;margin-top:32px}
+.ic{display:flex;gap:14px;align-items:center;background:var(--card);border:1px solid var(--line);border-radius:18px;padding:14px 16px}
+.ic .g{flex:none;display:grid;place-items:center;min-width:44px;height:44px;padding:0 8px;border-radius:14px;background:var(--blue2);color:var(--blue);font:700 14px Outfit,sans-serif}
+.ic .g svg{width:22px;height:22px}
+.ic small{display:block;color:var(--soft);font-size:14px}
+
+/* faq */
+.faq{max-width:820px;margin-top:28px}
+details{border-bottom:1px solid var(--line)}
+summary{cursor:pointer;list-style:none;padding:18px 36px 18px 0;font:700 18px Outfit,sans-serif;position:relative;min-height:44px}
+summary::-webkit-details-marker{display:none}
+summary::after{content:"+";position:absolute;right:6px;top:14px;font-size:26px;color:var(--blue)}
+details[open] summary::after{content:"–"}
+details p{padding:0 0 18px;color:var(--soft);max-width:68ch}
+
+.end{background:var(--deep);color:#fff;text-align:center}
+.end .lead{color:#dbe5ff;margin:14px auto 0}
+.end .btn{background:var(--orange);margin-top:28px}
+footer{padding:26px max(5vw,16px);text-align:center;font-size:14px;color:var(--soft)}
+
+@media(max-width:900px){
+ .hero .wrap{grid-template-columns:1fr}
+ .steps{grid-template-columns:repeat(2,minmax(0,1fr))}
+ .more{grid-template-columns:repeat(2,minmax(0,1fr))}
+ .anat{grid-template-columns:repeat(2,minmax(0,1fr))}
+ .anat .parts{grid-column:1/-1}
+}
+@media(max-width:600px){
+ .tab{grid-template-columns:1fr}
+ .tab .phone{width:72%;margin:0 auto}
+ .more{grid-template-columns:1fr}
+ .steps{gap:28px 16px}
+}
+</style>
+</head>
+<body>
+
+<header>
+ <div class="bar">
+  <a class="brand" href="#top"><span>K-<b>Quest</b></span> guide</a>
+  <a class="btn" href="https://kquest-rose.vercel.app/?utm_source=guide&amp;utm_medium=web&amp;utm_campaign=user_guide">Open K-Quest</a>
+ </div>
+ <nav class="scroll" aria-label="Sections">
+  <a href="#start">Quick start</a>
+  <a href="#tabs">The 5 tabs</a>
+  <a href="#quest">Inside a quest</a>
+  <a href="#more">More to try</a>
+  <a href="#icons">Icons</a>
+  <a href="#faq">FAQ</a>
+ </nav>
+</header>
+
+<section class="band hero" id="top">
+ <div class="sun" aria-hidden="true"></div>
+ <div class="wrap">
+  <div>
+   <h1>How to use K-Quest</h1>
+   <p class="lead">K-Quest turns places in Korea into missions with clear steps, so you always know what to do there. This guide shows you every menu in about five minutes.</p>
+   <div class="cta">
+    <a class="btn" href="#start">Do your first quest</a>
+    <a class="btn ghost" href="#tabs">See every menu</a>
+   </div>
+   <div class="facts">
+    <div><strong>4 steps</strong>to finish a quest</div>
+    <div><strong>5 tabs</strong>at the bottom</div>
+    <div><strong>Free</strong>no install needed</div>
+   </div>
+  </div>
+  <div class="stage">
+   <div class="phone"><img src="guide/home.jpg" alt="K-Quest home screen with Today's Quest and a Start Quest button"></div>
+   <img class="tiger" src="guide/tiger-map.webp" alt="">
+  </div>
+ </div>
+</section>
+
+<section class="band" id="start">
+ <div class="wrap">
+  <h2>Your first quest in 4 steps</h2>
+  <p class="lead">Every quest works the same way. Do one, and you know the whole app.</p>
+  <div class="steps">
+   <div class="step">
+    <div class="phone"><img src="guide/onboarding.jpg" alt="Question screen: How are you feeling today?"></div>
+    <span class="num">1</span>
+    <h3>Tell us what you like</h3>
+    <p>The first time you open K-Quest, pick your mood, what you want to do and where you are. You can change this later with <b>Edit</b> under For You on Home.</p>
+   </div>
+   <div class="step">
+    <div class="phone"><img src="guide/detail.jpg" alt="Quest page showing time, distance, XP and the mission"></div>
+    <span class="num">2</span>
+    <h3>Pick a quest</h3>
+    <p>Tap any quest card. Check the time, distance, difficulty and XP, read <b>Your Mission</b>, then tap <b>Start Quest</b>.</p>
+   </div>
+   <div class="step">
+    <div class="phone"><img src="guide/play.jpg" alt="Quest in progress with numbered steps and a Done, next step button"></div>
+    <span class="num">3</span>
+    <h3>Follow the steps</h3>
+    <p>Tap <b>Done, next step</b> as you go. Need directions? Open <b>Google Maps</b> or <b>Kakao Map</b> from Getting there.</p>
+   </div>
+   <div class="step">
+    <div class="phone"><img src="guide/verify.jpg" alt="Upload Photo screen with What to capture instructions"></div>
+    <span class="num">4</span>
+    <h3>Prove it with a photo</h3>
+    <p>Upload a photo that shows <b>What to capture</b>. AI checks it in a few seconds. You earn XP and a new item for your tiger. Not accepted? Read the tip and try again.</p>
+   </div>
+  </div>
+ </div>
+</section>
+
+<section class="band tabs" id="tabs">
+ <div class="wrap">
+  <h2>The 5 tabs at the bottom</h2>
+  <p class="lead">Home, Quest, Explore, Community and Profile. Here is what each one is for.</p>
+
+  <div class="tab" id="home">
+   <div class="phone"><img src="guide/home-foryou.jpg" alt="Home tab with For You filters and For Today events"></div>
+   <div>
+    <div class="tag"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 10.5 12 3l9 7.5V20a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"/></svg>Home</div>
+    <h3>Ideas for today, picked for you</h3>
+    <ul>
+     <li><b>Today's Quest</b>: one quest we suggest for today. It is often a live event, with its end date shown.</li>
+     <li><b>Near You</b>: quests closest to where you are. This needs location access.</li>
+     <li><b>For You</b>: quests that match your mood and interests. Tap <b>Edit</b> to change them.</li>
+     <li><b>For Today</b>: festivals and events happening in Korea right now.</li>
+     <li><b>Local Favorites</b>: popular everyday quests to try any day.</li>
+    </ul>
+   </div>
+  </div>
+
+  <div class="tab" id="quest-tab">
+   <div class="phone"><img src="guide/quests.jpg" alt="Quest tab with Featured Quest Routes and Game Zone"></div>
+   <div>
+    <div class="tag"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14.5 17.5 3 6V3h3l11.5 11.5M13 19l6-6M16 16l4 4M19 21l2-2M9.5 17.5 21 6V3h-3L6.5 14.5M11 19l-6-6M8 16l-4 4M5 21l-2-2"/></svg>Quest</div>
+    <h3>Every quest and route in one place</h3>
+    <ul>
+     <li><b>Featured Quest Routes</b>: a full day of 4 to 5 quests around one theme, like a K-drama day in Jeju or a ₩20,000 budget day in Seoul.</li>
+     <li><b>Game Zone</b>: playful challenges that surprise you. See <a href="#more">More to try</a>.</li>
+     <li><b>Explore one at a time</b>: tap <b>Shuffle</b> for a random quest, or use <b>Region Filter</b> to stay in one area.</li>
+     <li><b>Create Quest</b>: share your own idea with other travelers.</li>
+    </ul>
+   </div>
+  </div>
+
+  <div class="tab" id="explore">
+   <div class="phone"><img src="guide/explore.jpg" alt="Explore tab with a map of Seoul and quest pins"></div>
+   <div>
+    <div class="tag"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="m15.5 8.5-2 5-5 2 2-5z"/></svg>Explore</div>
+    <h3>Find quests on the map</h3>
+    <ul>
+     <li><b>Tap a pin</b> to see the quest at that spot.</li>
+     <li><b>Filter</b> by Food, Culture, Nature or Nightlife, or search a neighborhood by name.</li>
+     <li><b>Nearest Quests</b>: the list under the map, sorted by distance.</li>
+     <li><b>Partner stores</b> (top right): local shops that welcome K-Quest travelers.</li>
+    </ul>
+   </div>
+  </div>
+
+  <div class="tab" id="community">
+   <div class="phone"><img src="guide/community.jpg" alt="Community tab with Join Group, Group Chat and Invite Friends"></div>
+   <div>
+    <div class="tag"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="9" cy="8" r="3.5"/><path d="M2.5 20a6.5 6.5 0 0 1 13 0M16 4.6a3.5 3.5 0 0 1 0 6.8M18 14a6.5 6.5 0 0 1 3.5 6"/></svg>Community</div>
+    <h3>Go together, not alone</h3>
+    <ul>
+     <li><b>Join Group</b>: find people doing the same quest and go together.</li>
+     <li><b>Group Chat</b>: talk with your group before and during the quest.</li>
+     <li><b>Invite Friends</b>: send a friend a link to join you.</li>
+     <li><b>XP Leaderboard</b> and <b>Activity Feed</b>: see who is exploring and where.</li>
+    </ul>
+    <p class="note">K-Quest is new, so this tab fills up as more travelers join. Invite a friend to get it started.</p>
+   </div>
+  </div>
+
+  <div class="tab" id="profile">
+   <div class="phone"><img src="guide/profile-board.jpg" alt="Profile tab with My Trip Board and My Trip Schedule"></div>
+   <div>
+    <div class="tag"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/></svg>Profile</div>
+    <h3>Your plans and your progress</h3>
+    <ul>
+     <li><b>My Trip Board</b>: tap the heart on any quest to save it here.</li>
+     <li><b>My Trip Schedule</b>: drag saved quests into Day 1, Day 2 or Day 3 to plan your trip.</li>
+     <li><b>Level, XP and streak</b>: every quest gives XP. Come back daily to grow your streak.</li>
+     <li><b>Badges</b> and <b>Reward Chart</b>: unlock badges and fill a 10-stamp card as you finish quests.</li>
+     <li><b>Journal</b> and <b>Photos</b>: keep notes and photos from your trips.</li>
+     <li><b>Settings</b> (gear icon): your account, including deleting it.</li>
+    </ul>
+   </div>
+  </div>
+ </div>
+</section>
+
+<section class="band" id="quest">
+ <div class="wrap">
+  <h2>Inside a quest page</h2>
+  <p class="lead">Everything you need before you leave home is on one page. Scroll down to find it.</p>
+  <div class="anat">
+   <div class="phone"><img src="guide/detail-steps.jpg" alt="Quest Steps list and the Do this with others? box"></div>
+   <div class="phone"><img src="guide/detail-sign.jpg" alt="About This Experience sections with Sign Translation open"></div>
+   <ul class="parts">
+    <li><b>Your Mission</b>: the one thing to do, in a single sentence.</li>
+    <li><b>Quest Steps</b>: what to do, in order. You will tick these off while you play.</li>
+    <li><b>Do this with others?</b>: tap <b>Join Group</b> to team up with travelers doing the same quest.</li>
+    <li><b>Local Tips</b>: small things locals know, like when to go.</li>
+    <li><b>Budget</b>: about how much it costs.</li>
+    <li><b>Hours</b>: when it is open.</li>
+    <li><b>How to Get There</b>: the nearest station and the way in.</li>
+    <li><b>Sign Translation</b>: words you will see on signs, in Korean and English. Take or upload a photo of any Korean sign or menu, and K-Quest explains it in English.</li>
+   </ul>
+  </div>
+ </div>
+</section>
+
+<section class="band tabs" id="more">
+ <div class="wrap">
+  <h2>More to try</h2>
+  <p class="lead">Once you have done a quest or two, these make K-Quest more fun.</p>
+  <div class="more">
+   <div class="feat">
+    <div class="phone"><img src="guide/route.jpg" alt="Quest route page: When Life Gives You Tangerines"></div>
+    <h3>Quest Routes</h3>
+    <p>A planned day of quests that link together. Follow the mission path from Start to the end and finish the whole route.</p>
+   </div>
+   <div class="feat">
+    <div class="phone"><img src="guide/games.jpg" alt="Game Zone with challenge cards"></div>
+    <h3>Game Zone</h3>
+    <p>Four challenges with simple rules: No Google Maps Day, Let Korea Decide My Day, Zero Tourist Spots and ₩20,000 Seoul Survival. Open it from the Quest tab.</p>
+   </div>
+   <div class="feat">
+    <div class="phone"><img src="guide/tiger.jpg" alt="Tiger Room with the K-Explorer Tiger and Item Book"></div>
+    <h3>Tiger Room</h3>
+    <p>Each quest gives your tiger a souvenir. Dress it up, try poses and fill the Item Book. Open it from Profile.</p>
+   </div>
+   <div class="feat">
+    <div class="phone"><img src="guide/create-quest.jpg" alt="Create a Quest form"></div>
+    <h3>Create a Quest</h3>
+    <p>Know something visitors should do? Add a title, place, what to do and a photo. We review it before others can see it.</p>
+   </div>
+   <div class="feat">
+    <div class="phone"><img src="guide/login.jpg" alt="Account screen with Sign Up and Log In"></div>
+    <h3>Your account</h3>
+    <p>Sign up with just an email. Your quests, photos and tiger items are saved, so you keep your progress on any device.</p>
+   </div>
+   <div class="feat plain">
+    <h3>Partner stores</h3>
+    <p>Neighborhood shops that welcome K-Quest travelers. Some have a small thank-you for you when you visit. Open them from <b>Explore</b>, then <b>Partner stores</b>.</p>
+    <p>New stores are joining now, so check back often.</p>
+   </div>
+  </div>
+ </div>
+</section>
+
+<section class="band" id="icons">
+ <div class="wrap">
+  <h2>What the icons mean</h2>
+  <div class="icons">
+   <div class="ic"><span class="g"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M8.5 14.5A2.5 2.5 0 0 0 11 12c0-1.38-.5-2-1-3-1.07-2.14-.22-4.05 2-6 .5 2.5 2 4.9 4 6.5 2 1.6 3 3.5 3 5.5a7 7 0 1 1-14 0c0-1.15.43-2.29 1-3a2.5 2.5 0 0 0 2.5 2.5z"/></svg></span><div><b>Flame</b><small>Your day streak: days in a row you used K-Quest</small></div></div>
+   <div class="ic"><span class="g" style="color:var(--orange)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M13 2 3 14h9l-1 8 10-12h-9z"/></svg></span><div><b>Lightning</b><small>XP: points you earn for each quest</small></div></div>
+   <div class="ic"><span class="g">Lv.1</span><div><b>Level</b><small>Goes up as you collect XP</small></div></div>
+   <div class="ic"><span class="g">Easy</span><div><b>Difficulty</b><small>Easy or Medium. Start with Easy.</small></div></div>
+   <div class="ic"><span class="g"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg></span><div><b>Clock</b><small>About how long the quest takes</small></div></div>
+   <div class="ic"><span class="g"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 21s-7-6.2-7-11.5a7 7 0 0 1 14 0C19 14.8 12 21 12 21z"/><circle cx="12" cy="9.5" r="2.5"/></svg></span><div><b>Pin</b><small>How far the quest is from you</small></div></div>
+   <div class="ic"><span class="g"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20.8 4.6a5.5 5.5 0 0 0-7.8 0L12 5.7l-1-1.1a5.5 5.5 0 0 0-7.8 7.8L12 21l8.8-8.6a5.5 5.5 0 0 0 0-7.8z"/></svg></span><div><b>Heart</b><small>Save a quest to My Trip Board</small></div></div>
+   <div class="ic"><span class="g" style="color:var(--orange)"><svg viewBox="0 0 24 24" fill="currentColor"><path d="m12 2.5 2.9 6 6.6.9-4.8 4.6 1.2 6.5L12 17.4l-5.9 3.1 1.2-6.5L2.5 9.4l6.6-.9z"/></svg></span><div><b>Star</b><small>Limited time: an event with an end date</small></div></div>
+  </div>
+ </div>
+</section>
+
+<section class="band tabs" id="faq">
+ <div class="wrap">
+  <h2>Questions people ask</h2>
+  <div class="faq">
+   <details open><summary>Do I need to install an app?</summary><p>No. Open kquest-rose.vercel.app in any browser. To keep it on your phone like an app: on iPhone, tap Share in Safari, then Add to Home Screen. On Android, open the Chrome menu, then Add to Home screen or Install app.</p></details>
+   <details><summary>Is it free?</summary><p>Yes, K-Quest is free. You only pay for what you eat, buy or book at the place itself. There is no booking or payment inside the app yet.</p></details>
+   <details><summary>Do I need a Korean phone number?</summary><p>No. You sign up with an email address and a password.</p></details>
+   <details><summary>I don't speak Korean. Will I be OK?</summary><p>Yes. Directions, tips, budget and hours are in English. Use Sign Translation on the quest page to understand Korean signs and menus.</p></details>
+   <details><summary>Why does it ask for my location?</summary><p>To show quests near you and how far away they are. If you say no, you can still pick a city or region yourself.</p></details>
+   <details><summary>Can I go alone?</summary><p>Yes, every quest works solo. If you want company, tap Join Group on the quest page or open Community.</p></details>
+   <details><summary>My photo was not accepted. What now?</summary><p>Check What to capture on the upload screen and make sure the main thing is clearly in the picture, with good light. Read the tip K-Quest gives you, then tap Try Again.</p></details>
+   <details><summary>How do I plan a trip with K-Quest?</summary><p>Tap the heart on quests you like. Then go to Profile and drag them into Day 1, Day 2 or Day 3 under My Trip Schedule.</p></details>
+  </div>
+ </div>
+</section>
+
+<section class="band end">
+ <div class="wrap">
+  <h2>Ready for your first quest?</h2>
+  <p class="lead">Open K-Quest, pick an Easy quest near you, and you will be done in about 30 minutes.</p>
+  <a class="btn" href="https://kquest-rose.vercel.app/?utm_source=guide&amp;utm_medium=web&amp;utm_campaign=user_guide&amp;utm_content=bottom_cta">Start K-Quest</a>
+ </div>
+</section>
+
+<footer>
+ Still stuck? Email us at hsyeon117@naver.com &nbsp;·&nbsp; <a href="https://kquest-rose.vercel.app/welcome.html">About K-Quest</a>
+</footer>
+
+</body>
+</html>
