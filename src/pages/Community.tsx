@@ -3,11 +3,6 @@ import { Button } from "@/components/ui/button";
 import { useNavigate } from "react-router-dom";
 import { useDiscoverableProfiles, useToggleFriend, useXpLeaderboard } from "@/features/social/useFriends";
 import { useJournalFeed, useToggleJournalLike } from "@/features/journal/useJournal";
-import userSarah from "@/assets/user-sarah.jpg";
-import userYuki from "@/assets/user-yuki.jpg";
-import userTom from "@/assets/user-tom.jpg";
-import userEmma from "@/assets/user-emma.jpg";
-import userCarlos from "@/assets/user-carlos.jpg";
 
 const actions = [
   { label: "Join Group", desc: "Find travelers near you", icon: Users, color: "text-primary", path: "/community/groups" },
@@ -15,22 +10,9 @@ const actions = [
   { label: "Invite Friends", desc: "Share the adventure", icon: UserPlus, color: "text-accent-foreground", path: "/community/invite" },
 ];
 
-const mockRecommended = [
-  { name: "Mia Chen", flag: "🇨🇦", image: userSarah, quests: 18 },
-  { name: "Liam Park", flag: "🇦🇺", image: userYuki, quests: 25 },
-  { name: "Nina W.", flag: "🇩🇪", image: userEmma, quests: 9 },
-];
 
-const mockLeaderboard = [
-  { name: "Sarah K.", xp: 2450, flag: "🇺🇸", image: userSarah },
-  { name: "Yuki M.", xp: 2120, flag: "🇯🇵", image: userYuki },
-  { name: "Tom B.", xp: 1980, flag: "🇬🇧", image: userTom },
-];
 
-const mockPosts = [
-  { user: "Emma L.", flag: "🇫🇷", image: userEmma, text: "Just completed the street food quest in Myeongdong! 🍢🔥", likes: 24, comments: 5 },
-  { user: "Carlos R.", flag: "🇪🇸", image: userCarlos, text: "Bukchon Hanok Village is absolutely stunning 🏘️", likes: 31, comments: 8 },
-];
+
 
 const Community = () => {
   const navigate = useNavigate();
@@ -43,7 +25,6 @@ const Community = () => {
   const recommended = (profiles ?? []).filter((p) => !p.isFriend).slice(0, 5);
 
   const mergedLeaderboard = [
-    ...mockLeaderboard.map((u) => ({ userId: null as string | null, displayName: u.name, photo: u.image, flag: null as string | null, totalXp: u.xp })),
     ...(leaderboard ?? []).map((u) => ({ userId: u.userId, displayName: u.displayName, photo: null as string | null, flag: u.countryFlag, totalXp: u.totalXp })),
   ]
     .sort((a, b) => b.totalXp - a.totalXp)
@@ -81,22 +62,12 @@ const Community = () => {
             See all <ChevronRight size={14} />
           </button>
         </div>
+        {recommended.length === 0 && (
+          <p className="rounded-2xl border border-dashed border-border bg-card p-4 text-center text-xs text-muted-foreground">
+            No other travelers yet. Invite a friend to explore together!
+          </p>
+        )}
         <div className="flex gap-3 overflow-x-auto scrollbar-hide pb-1">
-          {mockRecommended.map((u) => (
-            <div
-              key={u.name}
-              className="min-w-[140px] flex flex-col items-center gap-2 rounded-2xl bg-card border border-border p-4 shadow-sm shrink-0"
-            >
-              <img src={u.image} alt={u.name} className="w-14 h-14 rounded-full object-cover" loading="lazy" />
-              <div className="text-center">
-                <p className="text-sm font-bold">{u.name}</p>
-                <p className="text-[11px] text-muted-foreground">{u.flag} {u.quests} quests</p>
-              </div>
-              <Button size="sm" variant="outline" className="rounded-xl text-xs font-bold h-7 px-4">
-                Follow
-              </Button>
-            </div>
-          ))}
           {recommended.map((u) => (
             <div
               key={u.userId}
@@ -133,6 +104,9 @@ const Community = () => {
           <Trophy size={18} className="text-accent-foreground" />
           <h2 className="font-bold text-sm">XP Leaderboard</h2>
         </div>
+        {mergedLeaderboard.length === 0 && (
+          <p className="py-2 text-center text-xs text-muted-foreground">Complete a quest to get on the board!</p>
+        )}
         {mergedLeaderboard.map((u, i) => {
           const rankMedal = i === 0 ? "🥇" : i === 1 ? "🥈" : i === 2 ? "🥉" : `${i + 1}`;
           const content = (
@@ -169,26 +143,13 @@ const Community = () => {
       <div>
         <h2 className="text-lg font-bold mb-3">Activity Feed</h2>
         <div className="flex flex-col gap-3">
-          {mockPosts.map((post, i) => (
-            <div key={i} className="rounded-2xl bg-card border border-border p-4 shadow-sm">
-              <div className="flex items-center gap-3 mb-2">
-                <img src={post.image} alt={post.user} className="w-9 h-9 rounded-full object-cover" loading="lazy" />
-                <div>
-                  <span className="text-sm font-bold">{post.user}</span>
-                  <p className="text-[11px] text-muted-foreground">{post.flag} • 2h ago</p>
-                </div>
-              </div>
-              <p className="text-sm">{post.text}</p>
-              <div className="mt-3 flex items-center gap-4 text-muted-foreground">
-                <span className="flex items-center gap-1 text-xs">
-                  <Heart size={14} /> {post.likes}
-                </span>
-                <span className="flex items-center gap-1 text-xs">
-                  <MessageCircle size={14} /> {post.comments}
-                </span>
-              </div>
+          {feed && feed.length === 0 && (
+            <div className="rounded-2xl border border-dashed border-border bg-card p-5 text-center">
+              <p className="text-sm font-bold">No travel stories yet</p>
+              <p className="mt-1 text-xs text-muted-foreground">Be the first! Share a moment from your trip in your journal.</p>
+              <Button size="sm" className="mt-3 rounded-xl font-bold" onClick={() => navigate("/profile")}>Write a journal entry</Button>
             </div>
-          ))}
+          )}
           {(feed ?? []).map((post) => (
             <button
               key={post.id}
@@ -204,6 +165,9 @@ const Community = () => {
                   <p className="text-[11px] text-muted-foreground">{new Date(post.createdAt).toLocaleDateString()}</p>
                 </div>
               </div>
+              {post.photoUrl && (
+                <img src={post.photoUrl} alt="" className="mb-2 h-44 w-full rounded-xl object-cover" loading="lazy" />
+              )}
               <p className="text-sm line-clamp-3">{post.content}</p>
               <div className="mt-3 flex items-center gap-4 text-muted-foreground">
                 <span

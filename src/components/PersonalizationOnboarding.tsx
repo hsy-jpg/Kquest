@@ -120,13 +120,19 @@ const PersonalizationOnboarding = ({ initial, onDone, onClose }: Props) => {
               <p className="text-sm text-muted-foreground mt-1">Pick one</p>
               <div className="mt-5 space-y-3">
                 {REGIONS.map((r) => (
-                  <OptionButton
-                    key={r.id}
-                    emoji={r.emoji}
-                    label={r.label}
-                    selected={region === r.id}
-                    onClick={() => setRegion(r.id)}
-                  />
+                  <div key={r.id}>
+                    <OptionButton
+                      emoji={r.emoji}
+                      label={r.label}
+                      selected={region === r.id}
+                      onClick={() => setRegion(r.id)}
+                    />
+                    {r.id === "near" && region === "near" && (
+                      <p className="mt-1.5 px-2 text-[11px] font-semibold text-muted-foreground">
+                        📍 We'll ask to use your location next. It stays on your device and is only used to sort quests by distance.
+                      </p>
+                    )}
+                  </div>
                 ))}
               </div>
             </>

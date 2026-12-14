@@ -5,7 +5,7 @@ import type { SupabaseQuestCard } from "@/features/quests/supabaseQuestAdapter";
 export type GoogleQuestMapHandle = {
   zoomIn: () => void;
   zoomOut: () => void;
-  locate: () => void;
+  showPosition: (coords: { latitude: number; longitude: number }) => void;
 };
 
 type Props = {
@@ -141,7 +141,7 @@ const GoogleQuestMap = forwardRef<GoogleQuestMapHandle, Props>(({
   useImperativeHandle(ref, () => ({
     zoomIn: () => mapRef.current?.setZoom((mapRef.current.getZoom() ?? 7) + 1),
     zoomOut: () => mapRef.current?.setZoom((mapRef.current.getZoom() ?? 7) - 1),
-    locate: () => navigator.geolocation?.getCurrentPosition(({ coords }) => {
+    showPosition: (coords: { latitude: number; longitude: number }) => {
       const position = { lat: coords.latitude, lng: coords.longitude };
       mapRef.current?.panTo(position);
       mapRef.current?.setZoom(14);
@@ -149,7 +149,7 @@ const GoogleQuestMap = forwardRef<GoogleQuestMapHandle, Props>(({
       const dot = document.createElement("div");
       dot.style.cssText = "width:18px;height:18px;border-radius:50%;background:#2563eb;border:4px solid white;box-shadow:0 0 0 5px rgba(37,99,235,.25)";
       currentMarkerRef.current = new google.maps.marker.AdvancedMarkerElement({ map: mapRef.current, position, content: dot, title: "Current location" });
-    }),
+    },
   }), []);
 
   return <div ref={containerRef} className="absolute inset-0" aria-label="Google Map showing published K-Quest locations" />;

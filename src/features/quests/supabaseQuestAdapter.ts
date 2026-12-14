@@ -1,10 +1,10 @@
 import type { Quest, QuestStep } from "@/data/quests";
-import fallbackLocalDiscoveryImage from "@/assets/quest-fallback-local-discovery.png";
-import fallbackFoodImage from "@/assets/quest-banchan-home-meal.png";
-import fallbackShoppingImage from "@/assets/quest-underground-shopping.png";
+import fallbackLocalDiscoveryImage from "@/assets/quest-fallback-local-discovery.webp";
+import fallbackFoodImage from "@/assets/quest-banchan-home-meal.webp";
+import fallbackShoppingImage from "@/assets/quest-underground-shopping.webp";
 import fallbackNightlifeImage from "@/assets/quest-nightmarket.jpg";
 import fallbackNatureImage from "@/assets/quest-hanriver-picnic.jpg";
-import fallbackFestivalImage from "@/assets/quest-apartment-night-market.png";
+import fallbackFestivalImage from "@/assets/quest-apartment-night-market.webp";
 
 export interface SupabaseQuestStep {
   order: number;

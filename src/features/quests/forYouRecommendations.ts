@@ -1,5 +1,6 @@
 import type { Prefs } from "@/lib/personalization";
 import type { SupabaseQuestCard } from "./supabaseQuestAdapter";
+import { distanceKm, type Coordinates } from "@/features/location/userLocation";
 
 export type QuestEventSignal = {
   quest_id: string;
@@ -30,6 +31,8 @@ export type RecommendedQuest = SupabaseQuestCard & {
     fallbackStage: 1 | 2 | 3 | 4 | 5 | 6;
   };
 };
+
+export const NEARBY_RADIUS_KM = 50;
 
 const ACTIVITY_TYPES: Record<string, string[]> = {
   nature: ["NATURE"],
@@ -97,11 +100,20 @@ export function rankForYouQuests(
   limit = 6,
   now = new Date(),
   recentRecommendedIds: ReadonlySet<string> = new Set(),
+  position: Coordinates | null = null,
 ): RecommendedQuest[] {
   const hasStrictRegion = prefs.region !== "korea" && prefs.region !== "near";
+  const kmTo = (quest: SupabaseQuestCard) => position && quest.latitude !== null && quest.longitude !== null
+    ? distanceKm(position, quest.latitude, quest.longitude)
+    : null;
+  // "Near me" with a known position: keep Quests within 50 km. If nothing is that
+  // close (for example a traveler still at home), fall back to all of Korea.
+  const nearbyQuests = prefs.region === "near" && position
+    ? quests.filter((quest) => (kmTo(quest) ?? Infinity) <= NEARBY_RADIUS_KM)
+    : [];
   const eligibleQuests = hasStrictRegion
     ? quests.filter((quest) => questMatchesRegion(prefs.region, quest))
-    : quests;
+    : nearbyQuests.length ? nearbyQuests : quests;
   const byQuest = groupEvents(events);
   const questById = new Map(eligibleQuests.map((quest) => [quest.databaseId, quest]));
   const learnedTypes = new Map<string, number>();
@@ -115,7 +127,9 @@ export function rankForYouQuests(
 
   const scored = eligibleQuests.map((quest): RecommendedQuest => {
     const text = questText(quest);
-    const region = questMatchesRegion(prefs.region, quest) ? 4 : 0;
+    const km = kmTo(quest);
+    const distance = km === null ? 0 : km <= 2 ? 4 : km <= 5 ? 3 : km <= 15 ? 2 : km <= NEARBY_RADIUS_KM ? 1 : 0;
+    const region = questMatchesRegion(prefs.region, quest) || (prefs.region === "near" && distance > 0) ? 4 : 0;
     const activity = prefs.activities.some((value) => matchesAnyType(ACTIVITY_TYPES[value] ?? [], quest)) ? 3 : 0;
     const moodType = prefs.moods.some((value) => matchesAnyType(MOOD_TYPES[value] ?? [], quest));
     const moodKeyword = prefs.moods.some((value) => (MOOD_KEYWORDS[value] ?? []).some((keyword) => text.includes(keyword)));
@@ -134,7 +148,7 @@ export function rankForYouQuests(
     const qualityTieBreaker = Math.max(0, Math.min(0.5, quest.qualityScore / 200));
     const confidenceTieBreaker = Math.max(0, Math.min(0.5, quest.classificationConfidence * 0.5));
     const breakdown: RecommendationBreakdown = {
-      region, mood, activity, local, season, duration: 0, distance: 0,
+      region, mood, activity, local, season, duration: 0, distance,
       learnedPreference, currentQuestBehavior, recentRecommendation, qualityTieBreaker, confidenceTieBreaker,
     };
     const score = Math.round(Object.values(breakdown).reduce((sum, value) => sum + value, 0) * 100) / 100;

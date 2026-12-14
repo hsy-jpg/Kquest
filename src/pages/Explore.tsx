@@ -1,5 +1,5 @@
-import { useCallback, useRef, useState } from "react";
-import { Search, Users, X, Plus, Minus, Locate, Layers, Store } from "lucide-react";
+import { useCallback, useEffect, useRef, useState } from "react";
+import { Search, X, Plus, Minus, Locate, Store, MapPin, Navigation } from "lucide-react";
 import { useNavigate } from "react-router-dom";
 import { Button } from "@/components/ui/button";
 import { quests, type Quest } from "@/data/quests";
@@ -10,13 +10,19 @@ import GoogleQuestMap, { type GoogleQuestMapHandle } from "@/components/GoogleQu
 import { usePublishedQuests } from "@/features/quests/usePublishedQuests";
 import type { SupabaseQuestCard } from "@/features/quests/supabaseQuestAdapter";
 import { matchesQuestSearch } from "@/lib/questSearch";
+import LocationPermissionSheet from "@/components/LocationPermissionSheet";
+import { distanceKm, formatDistanceKm, useUserLocation } from "@/features/location/userLocation";
+import { isUnavailableNow } from "@/features/quests/eventAvailability";
+
+const questKm = (quest: Quest, from: { latitude: number; longitude: number } | null): number | null =>
+  from && typeof quest.latitude === "number" && typeof quest.longitude === "number"
+    ? distanceKm(from, quest.latitude, quest.longitude)
+    : null;
 
 const GOOGLE_MAPS_API_KEY = import.meta.env.VITE_GOOGLE_MAPS_API_KEY ?? "";
 const configuredMapId = (import.meta.env.VITE_GOOGLE_MAPS_MAP_ID ?? "").trim();
 // Use the Map ID issued by Google Cloud as-is. Fall back only when none is configured.
 const GOOGLE_MAPS_MAP_ID = configuredMapId || "DEMO_MAP_ID";
-
-const peopleCounts = [12, 8, 5, 23, 3, 15, 9, 7, 18, 4, 11, 6, 14];
 
 const categories = [
   { label: "All", emoji: "✨" },
@@ -100,21 +106,45 @@ const Explore = () => {
   const [zoom, setZoom] = useState(0); // 0=city, 1=district, 2=street
   const [googleMapFailed, setGoogleMapFailed] = useState(false);
   const googleMapRef = useRef<GoogleQuestMapHandle>(null);
+  const { position, status: locationStatus } = useUserLocation();
+  const [locationSheetOpen, setLocationSheetOpen] = useState(false);
+  const [centerOnMe, setCenterOnMe] = useState(false);
   const { data: publishedQuests, isError: publishedQuestsError } = usePublishedQuests();
   const liveMapQuests = (publishedQuests ?? []).filter((quest) => quest.latitude !== null && quest.longitude !== null);
   const useGoogleMap = Boolean(GOOGLE_MAPS_API_KEY && !googleMapFailed && liveMapQuests.length);
-  const defaultQuestSource: Quest[] = !publishedQuestsError && publishedQuests?.length ? publishedQuests : quests;
+  const availableMockQuests = quests.filter((quest) => !isUnavailableNow(quest));
+  const defaultQuestSource: Quest[] = !publishedQuestsError && publishedQuests?.length ? publishedQuests : availableMockQuests;
   const questSource: Quest[] = searchQuery.trim()
     ? uniqueExploreQuests([
         ...(!publishedQuestsError && publishedQuests ? publishedQuests : []),
-        ...quests,
+        ...availableMockQuests,
       ])
     : defaultQuestSource;
 
-  const filteredQuests = questSource.filter((quest) =>
-    (activeCategory === "All" || quest.category === activeCategory)
-      && matchesQuestSearch(quest, searchQuery),
-  );
+  const filteredQuests = questSource
+    .filter((quest) =>
+      (activeCategory === "All" || quest.category === activeCategory)
+        && matchesQuestSearch(quest, searchQuery),
+    )
+    // Closest first once we know where the traveler is.
+    .map((quest) => ({ quest, km: questKm(quest, position) }))
+    .sort((a, b) => (a.km ?? Infinity) - (b.km ?? Infinity))
+    .map(({ quest }) => quest);
+
+  const locateMe = () => {
+    if (!position) {
+      setCenterOnMe(true);
+      setLocationSheetOpen(true);
+      return;
+    }
+    googleMapRef.current?.showPosition(position);
+  };
+
+  useEffect(() => {
+    if (!centerOnMe || !position) return;
+    googleMapRef.current?.showPosition(position);
+    setCenterOnMe(false);
+  }, [centerOnMe, position]);
   const filteredMapQuests = filteredQuests.filter((quest): quest is SupabaseQuestCard =>
     "latitude" in quest && "longitude" in quest
       && typeof quest.latitude === "number" && typeof quest.longitude === "number",
@@ -302,11 +332,8 @@ const Explore = () => {
 
         {/* Side controls */}
         <div className="absolute right-3 top-28 flex flex-col gap-2">
-          <button onClick={() => useGoogleMap ? googleMapRef.current?.locate() : undefined} className="p-2.5 rounded-xl bg-card/95 backdrop-blur border border-border shadow-md hover:bg-muted" aria-label="Show current location">
+          <button onClick={locateMe} className={`p-2.5 rounded-xl backdrop-blur border shadow-md ${position ? "bg-primary text-primary-foreground border-primary" : "bg-card/95 border-border hover:bg-muted"}`} aria-label="Show quests near my location">
             <Locate size={16} />
-          </button>
-          <button className="p-2.5 rounded-xl bg-card/95 backdrop-blur border border-border shadow-md hover:bg-muted">
-            <Layers size={16} />
           </button>
         </div>
 
@@ -350,9 +377,7 @@ const Explore = () => {
                   </p>
                   <div className="flex items-center gap-2 mt-1 text-[10px] text-muted-foreground font-semibold">
                     <span>⏱ {selectedQuest.time}</span>
-                    <span>·</span>
-                    <Users size={10} />
-                    <span>{peopleCounts[selectedQuest.id % peopleCounts.length]}</span>
+                    {questKm(selectedQuest, position) !== null && (<><span>·</span><span>📍 {formatDistanceKm(questKm(selectedQuest, position)!)}</span></>)}
                   </div>
                   <div className="flex gap-1.5 mt-2">
                     {zoom < zoomLevels.length - 1 && (
@@ -394,8 +419,19 @@ const Explore = () => {
       <h2 className="mt-5 text-lg font-bold">
         {searchQuery.trim()
           ? `${filteredQuests.length} quest${filteredQuests.length === 1 ? "" : "s"} found`
-          : activeCategory === "All" ? "Happening Now" : `${activeCategory} Quests`}
+          : `${position ? "Nearest " : ""}${activeCategory === "All" ? "Quests" : `${activeCategory} Quests`}`}
       </h2>
+      {!position && !searchQuery.trim() && (
+        <button
+          type="button"
+          onClick={() => setLocationSheetOpen(true)}
+          className="mt-2 flex w-full items-center gap-2 rounded-xl border border-primary/30 bg-primary/5 px-3 py-2.5 text-left text-xs font-bold text-primary"
+        >
+          <Navigation size={14} />
+          {locationStatus === "denied" ? "Location is off · tap for help" : "Sort by distance from me"}
+        </button>
+      )}
+      <LocationPermissionSheet open={locationSheetOpen} onOpenChange={setLocationSheetOpen} />
       <div className="mt-2 flex flex-col gap-3">
         {filteredQuests.length === 0 && (
           <div className="rounded-2xl border border-dashed border-border bg-card px-5 py-8 text-center">
@@ -404,7 +440,7 @@ const Explore = () => {
             <p className="mt-1 text-xs text-muted-foreground">Try another region or quest name.</p>
           </div>
         )}
-        {filteredQuests.map((q, i) => (
+        {filteredQuests.map((q) => (
           <div key={q.id} className="rounded-2xl overflow-hidden border border-border shadow-sm bg-card">
             <div className="relative h-32">
               <img src={q.image} alt={q.title} className="w-full h-full object-cover" loading="lazy" />
@@ -412,10 +448,10 @@ const Explore = () => {
               <p className="absolute bottom-2 left-3 font-bold text-sm text-primary-foreground">{q.title}</p>
             </div>
             <div className="p-3 flex items-center justify-between">
-              <div className="flex items-center gap-1.5 text-muted-foreground">
-                <Users size={14} />
-                <span className="text-xs font-semibold">
-                  {peopleCounts[i % peopleCounts.length]} people doing now
+              <div className="flex min-w-0 items-center gap-1.5 text-muted-foreground">
+                <MapPin size={14} className="shrink-0" />
+                <span className="truncate text-xs font-semibold">
+                  {questKm(q, position) !== null ? `${formatDistanceKm(questKm(q, position)!)} · ` : ""}{q.location.split(",")[0]}
                 </span>
               </div>
               <Button
@@ -423,7 +459,7 @@ const Explore = () => {
                 className="rounded-xl font-bold text-xs h-8 px-4"
                 onClick={() => navigate(`/quest/${q.id}`)}
               >
-                Join
+                View
               </Button>
             </div>
           </div>

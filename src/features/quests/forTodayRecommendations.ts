@@ -1,5 +1,6 @@
 import type { QuestEventSignal } from "./forYouRecommendations";
 import type { SupabaseQuestCard } from "./supabaseQuestAdapter";
+import { kstParts, sameKstDay } from "@/lib/kstTime";
 
 export type ForTodayBreakdown = {
   eventActiveToday: number;
@@ -26,8 +27,9 @@ export type ForTodayQuest = SupabaseQuestCard & {
 
 const DAY_MS = 86_400_000;
 
+// Events are in Korea, so season, time of day and "today" use Korea time.
 function seasonAt(date: Date): "SPRING" | "SUMMER" | "FALL" | "WINTER" {
-  const month = date.getMonth() + 1;
+  const { month } = kstParts(date);
   if (month >= 3 && month <= 5) return "SPRING";
   if (month >= 6 && month <= 8) return "SUMMER";
   if (month >= 9 && month <= 11) return "FALL";
@@ -35,18 +37,12 @@ function seasonAt(date: Date): "SPRING" | "SUMMER" | "FALL" | "WINTER" {
 }
 
 function timeAt(date: Date): "MORNING" | "AFTERNOON" | "SUNSET" | "EVENING" | "NIGHT" {
-  const hour = date.getHours();
+  const { hour } = kstParts(date);
   if (hour >= 5 && hour < 12) return "MORNING";
   if (hour >= 12 && hour < 17) return "AFTERNOON";
   if (hour >= 17 && hour < 19) return "SUNSET";
   if (hour >= 19 && hour < 22) return "EVENING";
   return "NIGHT";
-}
-
-function sameLocalDay(left: Date, right: Date): boolean {
-  return left.getFullYear() === right.getFullYear()
-    && left.getMonth() === right.getMonth()
-    && left.getDate() === right.getDate();
 }
 
 function eventAvailability(quest: SupabaseQuestCard, now: Date) {
@@ -58,7 +54,7 @@ function eventAvailability(quest: SupabaseQuestCard, now: Date) {
   }
   return {
     active: start <= now && now <= end,
-    boundary: sameLocalDay(start, now) || sameLocalDay(end, now),
+    boundary: sameKstDay(start, now) || sameKstDay(end, now),
     known: true,
   };
 }

@@ -4,6 +4,7 @@ import {
   type PublishedQuestRecord,
   type SupabaseQuestCard,
 } from "./supabaseQuestAdapter";
+import { isUnavailableNow } from "./eventAvailability";
 
 const PUBLISHED_QUEST_SELECT = `
   id,
@@ -49,7 +50,12 @@ export async function fetchPublishedQuests(): Promise<SupabaseQuestCard[]> {
 
   if (error) throw new Error(`Failed to load published quests: ${error.message}`);
 
-  return (data as unknown as PublishedQuestRecord[]).map(adaptPublishedQuest);
+  // Hide festivals whose event period is over so no list or recommendation sends
+  // travelers to an event that already ended. Detail pages still open (with a notice).
+  const now = new Date();
+  return (data as unknown as PublishedQuestRecord[])
+    .map(adaptPublishedQuest)
+    .filter((quest) => !isUnavailableNow(quest, now));
 }
 
 export async function fetchPublishedQuest(routeId: string): Promise<SupabaseQuestCard | null> {

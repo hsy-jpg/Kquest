@@ -18,6 +18,8 @@ import { getMockQuestMapUrls } from "@/lib/questMapSearch";
 import SaveQuestButton from "@/components/SaveQuestButton";
 import PartnerStoreCard from "@/components/PartnerStoreCard";
 import { usePartnerStore } from "@/features/stores/partnerStores";
+import { eventBadge, eventStatus, isTimeLimited } from "@/features/quests/eventAvailability";
+import { formatKstShortDate } from "@/lib/kstTime";
 
 const QuestDetail = () => {
   const { id } = useParams();
@@ -114,6 +116,32 @@ const QuestDetail = () => {
         </span>
       </div>
 
+      {/* Event period: ended events get a clear warning instead of a silent dead end */}
+      {isTimeLimited(quest) && (() => {
+        const status = eventStatus(quest);
+        const badge = eventBadge(quest);
+        const start = quest.availability?.startAt ? new Date(quest.availability.startAt) : null;
+        const end = quest.availability?.endAt ? new Date(quest.availability.endAt) : null;
+        const ended = status === "ended" || status === "out-of-season";
+        return (
+          <div className={`mx-5 mt-4 rounded-2xl border p-4 text-sm ${ended ? "border-destructive/30 bg-destructive/5" : "border-accent/40 bg-accent/10"}`}>
+            <p className="flex items-center gap-2 font-extrabold">
+              <CalendarClock size={16} className={ended ? "text-destructive" : "text-accent"} />
+              {ended ? "This event isn't running right now" : badge ?? "Limited-time event"}
+            </p>
+            {start && end && (
+              <p className="mt-1 text-xs text-muted-foreground">{formatKstShortDate(start)} – {formatKstShortDate(end)}, {end.getUTCFullYear()} (Korea time)</p>
+            )}
+            {quest.hours && <p className="mt-0.5 text-xs text-muted-foreground">{quest.hours}</p>}
+            {quest.sourceUrl && (
+              <a href={quest.sourceUrl} target="_blank" rel="noreferrer" className="mt-2 inline-block text-xs font-bold text-primary underline">
+                Official info{quest.sourceName ? ` · ${quest.sourceName}` : ""}
+              </a>
+            )}
+          </div>
+        );
+      })()}
+
       {/* Content */}
       <div className="px-5 py-5 space-y-5 flex-1">
         {/* About */}
@@ -149,9 +177,9 @@ const QuestDetail = () => {
           <div className="flex items-center justify-between">
             <div>
               <p className="font-bold text-sm">Do this with others?</p>
-              <p className="text-xs text-muted-foreground mt-0.5">3 people are doing this quest nearby</p>
+              <p className="text-xs text-muted-foreground mt-0.5">Find travelers to team up with in a group</p>
             </div>
-            <Button variant="outline" size="sm" className="rounded-xl font-bold text-xs gap-1.5">
+            <Button variant="outline" size="sm" className="rounded-xl font-bold text-xs gap-1.5" onClick={() => navigate("/community/groups")}>
               <Users size={14} /> Join Group
             </Button>
           </div>
