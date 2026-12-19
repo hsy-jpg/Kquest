@@ -23,8 +23,8 @@
 | 암호화 수출 신고 | App Store Connect | `ITSAppUsesNonExemptEncryption = false` |
 
 ## 직접 해야 하는 일
-- [ ] **앱 아이콘 1024×1024 PNG**(투명 배경 없이)와 Android 적응형 아이콘. 지금은 Capacitor 기본 아이콘입니다. 원본이 있으면 `npx @capacitor/assets generate`로 한 번에 만들 수 있어요.
-- [ ] **스크린샷**: iPhone 6.9"(1320×2868), Android 휴대폰(최소 2장), Play 그래픽 이미지 1024×500
+- [x] **앱 아이콘·스플래시**: `assets/`의 원본으로 iOS·Android 세트를 만들어 넣었어요. 바꾸려면 `assets/icon-only.png`(1024×1024) 등을 교체하고 `npx @capacitor/assets generate --ios --android`를 다시 실행하세요.
+- [x] **스크린샷**: 프로젝트 파일 `store-assets/`에 iPhone 6.9"(1320×2868) 5장, Android(1080×1920) 5장, Play 그래픽 이미지(1024×500)가 있어요. 행사 화면은 날짜가 지나면 다시 찍어 주세요.
 - [ ] **Google Maps API 키 허용 목록**에 네이티브 앱 주소 추가: iOS `capacitor://localhost`, Android `https://localhost`
 - [ ] **Supabase Auth › URL Configuration**에 `capacitor://localhost`, `https://localhost` 추가(비밀번호 재설정 링크)
 - [ ] **App Store Connect › 앱 개인정보**: 이메일, 사진, 사용자 콘텐츠, 사용 데이터(제품 상호작용) 수집 / 추적 안 함 / 위치는 서버로 수집하지 않음
