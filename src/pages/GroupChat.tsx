@@ -3,6 +3,8 @@ import { ArrowLeft, Send, Users } from "lucide-react";
 import { useNavigate, useParams } from "react-router-dom";
 import { useAuth } from "@/contexts/AuthContext";
 import { useGroupInfo, useGroupMessages, useMyGroups, useSendGroupMessage } from "@/features/social/useGroups";
+import ContentActionsMenu from "@/components/ContentActionsMenu";
+import { useBlockedUserIds, withoutBlocked } from "@/features/moderation/moderation";
 
 
 const GroupChat = () => {
@@ -63,7 +65,9 @@ const GroupChatRoom = ({ groupId }: { groupId: string }) => {
   const navigate = useNavigate();
   const { user } = useAuth();
   const { data: group } = useGroupInfo(groupId);
-  const { data: messages } = useGroupMessages(groupId);
+  const { data: rawMessages } = useGroupMessages(groupId);
+  const blocked = useBlockedUserIds();
+  const messages = rawMessages ? withoutBlocked(rawMessages, blocked) : undefined;
   const sendMessage = useSendGroupMessage();
   const [input, setInput] = useState("");
   const bottomRef = useRef<HTMLDivElement>(null);
@@ -121,6 +125,7 @@ const GroupChatRoom = ({ groupId }: { groupId: string }) => {
                   {new Date(m.createdAt).toLocaleTimeString([], { hour: "numeric", minute: "2-digit" })}
                 </p>
               </div>
+              {!self && <ContentActionsMenu targetType="GROUP_MESSAGE" targetId={m.id} targetUserId={m.userId} className="self-center" />}
             </div>
           );
         })}

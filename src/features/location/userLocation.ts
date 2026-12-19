@@ -1,4 +1,5 @@
 import { useSyncExternalStore } from "react";
+import { hasLocationConsent } from "@/lib/consent";
 
 /**
  * One shared, in-memory location state for the whole app.
@@ -51,7 +52,9 @@ export async function checkPermission(): Promise<void> {
     const apply = () => {
       if (permission.state === "denied") setState({ status: "denied", position: null });
       else if (permission.state === "granted") {
-        if (!state.position && state.status !== "locating") void requestLocation();
+        // Only use an existing OS permission once the traveler agreed to the Location-Based Service Terms.
+        if (!state.position && state.status !== "locating" && hasLocationConsent()) void requestLocation();
+        else if (!state.position && state.status === "unknown") setState({ status: "prompt" });
       } else if (state.status === "unknown") setState({ status: "prompt" });
     };
     apply();
@@ -102,6 +105,11 @@ export function formatDistanceKm(km: number): string {
   if (km < 1) return `${Math.max(50, Math.round(km * 1000 / 50) * 50)} m`;
   if (km < 10) return `${km.toFixed(1)} km`;
   return `${Math.round(km)} km`;
+}
+
+/** Drops the in-memory position, e.g. after location consent is withdrawn. */
+export function forgetLocation() {
+  setState({ status: state.status === "unsupported" ? "unsupported" : "prompt", position: null });
 }
 
 /** Test helper. */
