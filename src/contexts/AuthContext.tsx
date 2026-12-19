@@ -14,6 +14,18 @@ interface AuthContextValue {
   signOut: () => Promise<void>;
 }
 
+/**
+ * Where links in auth emails should open. Inside the iOS/Android apps the page
+ * origin is capacitor://localhost or https://localhost, which a mail app can't
+ * open, so those links go to the public website instead.
+ */
+const PUBLIC_SITE_URL = (import.meta.env.VITE_PUBLIC_SITE_URL as string | undefined) || "https://kquest-rose.vercel.app";
+
+export function publicSiteUrl(origin = window.location.origin): string {
+  const isAppShell = !/^https?:/.test(origin) || /^https?:\/\/localhost(:\d+)?$/.test(origin) && !import.meta.env.DEV;
+  return isAppShell ? PUBLIC_SITE_URL.replace(/\/$/, "") : origin;
+}
+
 const AuthContext = createContext<AuthContextValue | null>(null);
 
 export function AuthProvider({ children }: { children: ReactNode }) {
@@ -53,7 +65,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
 
   const requestPasswordReset = async (email: string) => {
     const { error } = await supabase.auth.resetPasswordForEmail(email, {
-      redirectTo: `${window.location.origin}/login?recovery=1`,
+      redirectTo: `${publicSiteUrl()}/login?recovery=1`,
     });
     if (error) throw new Error(error.message);
   };
