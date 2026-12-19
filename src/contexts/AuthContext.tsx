@@ -7,7 +7,7 @@ interface AuthContextValue {
   session: Session | null;
   isAnonymous: boolean;
   loading: boolean;
-  signUp: (email: string, password: string) => Promise<void>;
+  signUp: (email: string, password: string, metadata?: Record<string, unknown>) => Promise<void>;
   signIn: (email: string, password: string) => Promise<void>;
   requestPasswordReset: (email: string) => Promise<void>;
   updatePassword: (password: string) => Promise<void>;
@@ -36,13 +36,13 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   const user = session?.user ?? null;
   const isAnonymous = user?.is_anonymous ?? false;
 
-  const signUp = async (email: string, password: string) => {
+  const signUp = async (email: string, password: string, metadata?: Record<string, unknown>) => {
     if (isAnonymous) {
-      const { error } = await supabase.auth.updateUser({ email, password });
+      const { error } = await supabase.auth.updateUser({ email, password, data: metadata });
       if (error) throw new Error(error.message);
       return;
     }
-    const { error } = await supabase.auth.signUp({ email, password });
+    const { error } = await supabase.auth.signUp({ email, password, options: { data: metadata } });
     if (error) throw new Error(error.message);
   };
 
