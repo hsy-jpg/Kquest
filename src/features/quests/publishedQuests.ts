@@ -42,18 +42,27 @@ const PUBLISHED_QUEST_SELECT = `
 `;
 
 export async function fetchPublishedQuests(): Promise<SupabaseQuestCard[]> {
-  const { data, error } = await supabase
-    .from("quests")
-    .select(PUBLISHED_QUEST_SELECT)
-    .eq("status", "PUBLISHED")
-    .order("published_at", { ascending: false });
-
-  if (error) throw new Error(`Failed to load published quests: ${error.message}`);
+  const records: PublishedQuestRecord[] = [];
+  const pageSize = 500;
+  // Weekly imports eventually exceed PostgREST's default 1,000-row response.
+  // A stable secondary order keeps older seasonal places reachable as we grow.
+  for (let offset = 0; ; offset += pageSize) {
+    const { data, error } = await supabase
+      .from("quests")
+      .select(PUBLISHED_QUEST_SELECT)
+      .eq("status", "PUBLISHED")
+      .order("published_at", { ascending: false })
+      .order("id", { ascending: true })
+      .range(offset, offset + pageSize - 1);
+    if (error) throw new Error(`Failed to load published quests: ${error.message}`);
+    records.push(...data as unknown as PublishedQuestRecord[]);
+    if (data.length < pageSize) break;
+  }
 
   // Hide festivals whose event period is over so no list or recommendation sends
   // travelers to an event that already ended. Detail pages still open (with a notice).
   const now = new Date();
-  return (data as unknown as PublishedQuestRecord[])
+  return records
     .map(adaptPublishedQuest)
     .filter((quest) => !isUnavailableNow(quest, now));
 }

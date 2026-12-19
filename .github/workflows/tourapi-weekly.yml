@@ -1,0 +1,40 @@
+name: Refresh weekly TourAPI quests
+
+on:
+  schedule:
+    # Monday 06:17 Asia/Seoul (Sunday 21:17 UTC).
+    - cron: '17 21 * * 0'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: tourapi-weekly
+  cancel-in-progress: false
+
+jobs:
+  refresh:
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Check source mapping and editorial safeguards
+        run: node --test scripts/tourapi-pipeline.test.mjs
+      - name: Collect, validate and import official tourism data
+        env:
+          TOURAPI_SERVICE_KEY: ${{ secrets.TOURAPI_SERVICE_KEY }}
+          SUPABASE_URL: ${{ secrets.SUPABASE_URL }}
+          SUPABASE_SERVICE_ROLE_KEY: ${{ secrets.SUPABASE_SERVICE_ROLE_KEY }}
+        run: node scripts/refresh-tourapi-weekly.mjs
+      - name: Retain refresh results
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: tourapi-weekly-${{ github.run_id }}
+          path: artifacts/tourapi-weekly/*.json
+          retention-days: 14
+          if-no-files-found: ignore

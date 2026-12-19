@@ -8,8 +8,8 @@ import { quests, difficultyColor, LOCAL_QUEST_IDS, localQuests, type Quest } fro
 import { loadPrefs, recommendedQuests, REGIONS, type Prefs } from "@/lib/personalization";
 import { usePublishedQuests } from "@/features/quests/usePublishedQuests";
 import { useQuestEventSignals } from "@/features/quests/useQuestEventSignals";
-import { useQuestPopularity } from "@/features/quests/useQuestPopularity";
-import { rankTrendingQuests } from "@/features/quests/trendingQuests";
+import { rankTrendingQuests } from "@/features/quests/trendingRecommendations";
+import { useSeasonalClock } from "@/features/quests/useSeasonalTrending";
 import { questMatchesRegion, rankForYouQuests } from "@/features/quests/forYouRecommendations";
 import type { SupabaseQuestCard } from "@/features/quests/supabaseQuestAdapter";
 import { questRoutes, type QuestRoute } from "@/data/questRoutes";
@@ -87,10 +87,10 @@ const Quests = () => {
   const navigate = useNavigate();
   const [searchParams, setSearchParams] = useSearchParams();
   const viewParam = searchParams.get("view");
-  // "trending" = ranked by real traveler activity; "favorites" = curated Local Favorites.
+  // Trending uses the same dated, seasonal selection as the home section.
   const trendingView = viewParam === "trending" || viewParam === "favorites";
   const realTrendingView = viewParam === "trending";
-  const [activeTab, setActiveTab] = useState<string>(() => trendingView ? "Local" : "For You");
+  const [activeTab, setActiveTab] = useState<string>(() => realTrendingView ? "Trending" : trendingView ? "Local" : "For You");
   const [shuffleKey, setShuffleKey] = useState(0);
   const { position, status: locationStatus } = useUserLocation();
   const [locationSheetOpen, setLocationSheetOpen] = useState(false);
@@ -99,10 +99,14 @@ const Quests = () => {
   const [regionFilterOpen, setRegionFilterOpen] = useState(false);
   const { data: publishedQuests, isError: publishedQuestsError } = usePublishedQuests();
   const { data: questEvents = [] } = useQuestEventSignals();
-  const { data: questPopularity } = useQuestPopularity();
+  const seasonalNow = useSeasonalClock();
+  const visibleCategories = realTrendingView ? ["Trending", ...categories] : categories;
+  useEffect(() => {
+    setActiveTab(previous => realTrendingView ? "Trending" : previous === "Trending" ? "Local" : previous);
+  }, [realTrendingView]);
   const trendingQuests = useMemo(
-    () => realTrendingView && publishedQuests && questPopularity ? rankTrendingQuests(publishedQuests, questPopularity, 12) : [],
-    [realTrendingView, publishedQuests, questPopularity],
+    () => rankTrendingQuests(publishedQuestsError ? [] : publishedQuests ?? [], 50, seasonalNow),
+    [publishedQuests, publishedQuestsError, seasonalNow],
   );
 
   // "Near me" explains why we need location before the browser prompt appears.
@@ -166,8 +170,9 @@ const Quests = () => {
       return quests.filter((quest) => quest.category === category).slice(0, 6);
     };
     return {
+      Trending: trendingQuests,
       "For You": forYou,
-      Local: trendingQuests.length ? uniqueQuests([...trendingQuests, ...localTabQuests]) : localTabQuests,
+      Local: localTabQuests,
       Food: categoryQuests("Food"),
       Culture: categoryQuests("Culture"),
       Shopping: categoryQuests("Shopping"),
@@ -241,7 +246,7 @@ const Quests = () => {
       <Tabs value={activeTab} onValueChange={setActiveTab} className="mt-3">
         <div className="px-5 overflow-x-auto scrollbar-hide">
           <TabsList className="inline-flex h-11 rounded-xl bg-muted gap-1 w-auto min-w-full">
-            {categories.map((c) => (
+            {visibleCategories.map((c) => (
               <TabsTrigger key={c} value={c} className="rounded-lg text-xs font-bold px-4 data-[state=active]:bg-card data-[state=active]:shadow-sm whitespace-nowrap">
                 {c}
               </TabsTrigger>
@@ -249,7 +254,7 @@ const Quests = () => {
           </TabsList>
         </div>
 
-        {categories.map((c) => (
+        {visibleCategories.map((c) => (
           <TabsContent key={c} value={c} className="px-5 mt-4 space-y-4">
             {(categoryMap[c] || []).length === 0 ? (
               <p className="text-center text-muted-foreground text-sm py-8">No quests in this category yet</p>

@@ -24,3 +24,9 @@ dist-ssr
 *.sw?
 
 .env
+
+# Weekly generated data and local diagnostics (never include credentials).
+artifacts/tourapi-weekly/
+artifacts/tourapi-smoke/
+tmp/
+*.tsbuildinfo

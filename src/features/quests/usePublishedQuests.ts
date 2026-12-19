@@ -8,6 +8,7 @@ export function usePublishedQuests() {
     queryKey: publishedQuestsQueryKey,
     queryFn: fetchPublishedQuests,
     staleTime: 5 * 60 * 1000,
+    refetchInterval: 5 * 60 * 1000,
   });
 }
 
