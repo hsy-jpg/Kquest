@@ -26,4 +26,8 @@ create policy "Users and admins can read location use"
   on public.location_usage_logs for select to authenticated
   using (user_id = auth.uid() or public.is_admin());
 
-grant select, insert (feature) on public.location_usage_logs to authenticated;
+-- Supabase's default privileges grant every column; keep the record tamper-proof
+-- (users can't set created_at or user_id themselves).
+revoke all on public.location_usage_logs from anon, authenticated;
+grant select on public.location_usage_logs to authenticated;
+grant insert (feature) on public.location_usage_logs to authenticated;
