@@ -2,12 +2,16 @@ import { useState } from "react";
 import { useParams, useNavigate } from "react-router-dom";
 import { ArrowLeft, Heart, Send } from "lucide-react";
 import { useAddComment, useComments, useJournalEntry, useToggleJournalLike } from "@/features/journal/useJournal";
+import ContentActionsMenu from "@/components/ContentActionsMenu";
+import { useBlockedUserIds, withoutBlocked } from "@/features/moderation/moderation";
 
 const JournalEntryPage = () => {
   const { id } = useParams();
   const navigate = useNavigate();
   const { data: entry, isLoading } = useJournalEntry(id);
-  const { data: comments } = useComments(id);
+  const { data: allComments } = useComments(id);
+  const blocked = useBlockedUserIds();
+  const comments = allComments ? withoutBlocked(allComments, blocked) : undefined;
   const toggleLike = useToggleJournalLike();
   const addComment = useAddComment();
   const [commentText, setCommentText] = useState("");
@@ -16,7 +20,7 @@ const JournalEntryPage = () => {
     return <div className="flex items-center justify-center h-full p-8 text-sm text-muted-foreground">Loading...</div>;
   }
 
-  if (!entry) {
+  if (!entry || blocked.has(entry.userId)) {
     return (
       <div className="flex flex-col items-center justify-center h-full p-8 text-center">
         <p className="text-4xl mb-3">😕</p>
@@ -48,10 +52,11 @@ const JournalEntryPage = () => {
           <div className="h-10 w-10 rounded-full bg-primary/10 flex items-center justify-center text-lg">
             {entry.author.countryFlag}
           </div>
-          <div>
+          <div className="flex-1">
             <p className="text-sm font-bold">{entry.author.displayName}</p>
             <p className="text-[11px] text-muted-foreground">{new Date(entry.createdAt).toLocaleString()}</p>
           </div>
+          <ContentActionsMenu targetType="JOURNAL_ENTRY" targetId={entry.id} targetUserId={entry.userId} onBlocked={() => navigate(-1)} />
         </div>
 
         {entry.photoUrl && (
@@ -82,6 +87,7 @@ const JournalEntryPage = () => {
                 <p className="text-xs font-bold">{c.author.displayName}</p>
                 <p className="text-sm">{c.content}</p>
               </div>
+              <ContentActionsMenu targetType="JOURNAL_COMMENT" targetId={c.id} targetUserId={c.userId} />
             </div>
           ))}
           {comments?.length === 0 && (

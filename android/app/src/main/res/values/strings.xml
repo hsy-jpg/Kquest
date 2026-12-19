@@ -1,0 +1,7 @@
+<?xml version='1.0' encoding='utf-8'?>
+<resources>
+    <string name="app_name">K-Quest</string>
+    <string name="title_activity_main">K-Quest</string>
+    <string name="package_name">com.aetherlab.kquest</string>
+    <string name="custom_url_scheme">com.aetherlab.kquest</string>
+</resources>

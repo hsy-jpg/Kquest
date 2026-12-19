@@ -76,7 +76,7 @@ export const TermsOfService = () => (
       <p>Event dates, hours and prices come from official or public sources and can change. Always check the linked official information before you go. We are not responsible for changes made by organizers.</p>
     </Section>
     <Section title="Your content">
-      <p>You keep the rights to photos and posts you upload, and you allow us to store and display them in the app to run its features. Do not upload content that is illegal, hateful, or that shows other people without their consent. We may remove such content.</p>
+      <p>You keep the rights to photos and posts you upload, and you allow us to store and display them in the app to run its features. We have zero tolerance for objectionable content or abusive users: do not upload content that is illegal, hateful, harassing, sexual, violent, or that shows other people without their consent. You can report any post, comment, review, message or profile and block its author from the ⋯ menu. We review reports within 24 hours, remove content that breaks these terms, and may suspend the accounts that posted it.</p>
     </Section>
     <Section title="XP and rewards">
       <p>XP, levels, items and badges have no cash value and cannot be exchanged or transferred.</p>

@@ -4,6 +4,8 @@ import { Button } from "@/components/ui/button";
 import { usePublicProfile } from "@/features/social/usePublicProfile";
 import { useJournalEntriesByUser } from "@/features/journal/useJournal";
 import { useToggleFriend } from "@/features/social/useFriends";
+import ContentActionsMenu from "@/components/ContentActionsMenu";
+import { useBlockUser, useBlockedUserIds } from "@/features/moderation/moderation";
 
 const PublicProfile = () => {
   const { userId } = useParams();
@@ -11,6 +13,8 @@ const PublicProfile = () => {
   const { data: profile, isLoading } = usePublicProfile(userId);
   const { data: entries } = useJournalEntriesByUser(userId);
   const toggleFriend = useToggleFriend();
+  const blocked = useBlockedUserIds();
+  const blockUser = useBlockUser();
 
   if (isLoading) {
     return <div className="flex items-center justify-center h-full p-8 text-sm text-muted-foreground">Loading...</div>;
@@ -34,9 +38,27 @@ const PublicProfile = () => {
         <button onClick={() => navigate(-1)} className="p-1">
           <ArrowLeft size={20} />
         </button>
-        <h1 className="text-lg font-bold">Traveler</h1>
+        <h1 className="flex-1 text-lg font-bold">Traveler</h1>
+        {!profile.isSelf && !blocked.has(profile.userId) && (
+          <ContentActionsMenu targetType="PROFILE" targetId={profile.userId} targetUserId={profile.userId} />
+        )}
       </div>
 
+      {blocked.has(profile.userId) ? (
+        <div className="flex flex-col items-center px-5 pt-10 text-center">
+          <p className="text-sm font-bold">You blocked this traveler</p>
+          <p className="mt-1 text-xs text-muted-foreground">You won't see their posts, comments or messages.</p>
+          <Button
+            variant="outline"
+            className="mt-4 rounded-xl text-xs font-bold"
+            disabled={blockUser.isPending}
+            onClick={() => blockUser.mutate({ userId: profile.userId, block: false })}
+          >
+            Unblock
+          </Button>
+        </div>
+      ) : (
+      <>
       <div className="flex flex-col items-center pt-6 px-5">
         <div className="w-24 h-24 rounded-full bg-primary/10 flex items-center justify-center text-4xl border-4 border-primary/30">
           {profile.countryFlag}
@@ -97,6 +119,8 @@ const PublicProfile = () => {
           )}
         </div>
       </div>
+      </>
+      )}
     </div>
   );
 };

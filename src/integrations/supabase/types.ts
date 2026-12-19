@@ -14,6 +14,44 @@ export type Database = {
   }
   public: {
     Tables: {
+      content_reports: {
+        Row: {
+          id: string
+          reporter_id: string
+          target_type: "JOURNAL_ENTRY" | "JOURNAL_COMMENT" | "GROUP_MESSAGE" | "QUEST_REVIEW" | "PROFILE"
+          target_id: string
+          target_user_id: string | null
+          reason: "SPAM" | "HARASSMENT" | "HATE" | "SEXUAL" | "VIOLENCE" | "PRIVACY" | "OTHER"
+          details: string | null
+          status: "OPEN" | "REMOVED" | "DISMISSED"
+          created_at: string
+          resolved_at: string | null
+        }
+        Insert: {
+          target_type: "JOURNAL_ENTRY" | "JOURNAL_COMMENT" | "GROUP_MESSAGE" | "QUEST_REVIEW" | "PROFILE"
+          target_id: string
+          target_user_id?: string | null
+          reason: "SPAM" | "HARASSMENT" | "HATE" | "SEXUAL" | "VIOLENCE" | "PRIVACY" | "OTHER"
+          details?: string | null
+        }
+        Update: {
+          status?: "OPEN" | "REMOVED" | "DISMISSED"
+          resolved_at?: string | null
+        }
+        Relationships: []
+      }
+      user_blocks: {
+        Row: {
+          blocker_id: string
+          blocked_id: string
+          created_at: string
+        }
+        Insert: {
+          blocked_id: string
+        }
+        Update: never
+        Relationships: []
+      }
       quests: {
         Row: {
           id: string
