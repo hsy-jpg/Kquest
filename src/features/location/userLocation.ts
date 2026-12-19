@@ -6,7 +6,8 @@ import { hasLocationConsent } from "@/lib/consent";
  *
  * Privacy: coordinates are kept only in memory for this session and are used
  * on the device to measure distances. They are never written to storage or
- * sent to K-Quest servers.
+ * sent to K-Quest servers. Only the fact of use (who, when, which feature) is
+ * logged, as the Location Information Act requires.
  */
 export type LocationStatus =
   | "unknown" // not checked yet
@@ -64,6 +65,11 @@ export async function checkPermission(): Promise<void> {
   }
 }
 
+/** Records the use (no coordinates) for 위치정보법 Art. 16(2); loaded lazily so tests and boot stay light. */
+function logUse(feature: "NEARBY_QUESTS" | "MAP_LOCATE") {
+  return import("./locationUsageLog").then((m) => m.logLocationUse(feature)).catch(() => undefined);
+}
+
 /** Asks the browser for the current position. Call only after the user tapped "Allow". */
 export function requestLocation(): Promise<Coordinates | null> {
   if (typeof navigator === "undefined" || !navigator.geolocation) {
@@ -76,6 +82,7 @@ export function requestLocation(): Promise<Coordinates | null> {
       ({ coords }) => {
         const position = { latitude: coords.latitude, longitude: coords.longitude };
         setState({ status: "granted", position });
+        void logUse("NEARBY_QUESTS");
         resolve(position);
       },
       (error) => {

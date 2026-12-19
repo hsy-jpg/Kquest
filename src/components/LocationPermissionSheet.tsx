@@ -124,9 +124,9 @@ const LocationPermissionSheet = ({ open, onOpenChange, onGranted, onChooseRegion
               </p>
             ) : (
               <label className="mt-4 flex cursor-pointer items-start gap-3 rounded-2xl border border-border bg-muted/50 p-3 text-xs leading-relaxed">
-                <Checkbox checked={agreed} onCheckedChange={(value) => setAgreed(value === true)} className="mt-0.5" aria-label="Agree to the Location-Based Service Terms" />
+                <Checkbox checked={agreed} onCheckedChange={(value) => setAgreed(value === true)} className="mt-0.5" aria-label="I am 14 or older and agree to the Location-Based Service Terms" />
                 <span>
-                  <b>(Required)</b> I agree to the{" "}
+                  <b>(Required)</b> I am 14 or older and agree to the{" "}
                   <Link to="/location-terms" className="font-bold text-primary underline" onClick={() => onOpenChange(false)}>Location-Based Service Terms</Link>{" "}
                   for using my location. Your phone will ask for permission next.
                 </span>

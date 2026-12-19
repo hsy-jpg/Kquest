@@ -44,7 +44,7 @@ export const PrivacyPolicy = () => (
       </ul>
     </Section>
     <Section title="Location">
-      <p>Location is optional and only requested after you choose a "near me" feature and agree to our <a href="/location-terms" className="font-bold text-primary underline">Location-Based Service Terms</a>. Your coordinates are used <b>on your device</b> to sort quests by distance and show how far a quest is. We do not send your location to our servers, store it, or track you in the background. You can turn it off any time in your browser or phone settings and still use the app by choosing a region.</p>
+      <p>Location is optional and only requested after you choose a "near me" feature and agree to our <a href="/location-terms" className="font-bold text-primary underline">Location-Based Service Terms</a>. Your coordinates are used <b>on your device</b> to sort quests by distance and show how far a quest is. We do not send your location to our servers, store it, or track you in the background. As the Location Information Act requires, we automatically record the fact that location was used (your account, the time and which feature, never the coordinates) and keep that record for 6 months. Partner stores never receive your location. You can turn it off any time in your browser or phone settings and still use the app by choosing a region.</p>
     </Section>
     <Section title="Who processes your data">
       <ul className="list-disc space-y-1 pl-5">
@@ -112,20 +112,22 @@ export const LocationTerms = () => (
       <p>Your device's operating system or browser determines your position (GPS, Wi‑Fi or mobile network) only after you agree to these terms and allow location access. We obtain it only while you use one of the features above, never in the background.</p>
     </Section>
     <Section title="5. Use and retention">
-      <p>Your coordinates are used <b>on your device</b> to calculate distances and are kept only in the app's memory until you close it. We do not send your location to our servers, store it, or build a location history.</p>
+      <p>Your coordinates are used <b>on your device</b> to calculate distances and are kept only in the app's memory until you close it, then discarded. We do not send your location to our servers, store it, or build a location history.</p>
+      <p><b>Record of use (위치정보 이용·제공사실 확인자료):</b> each time a feature uses your location, our system automatically records your account, the date and time, and which feature was used. The coordinates are not recorded. We keep these records for 6 months and then delete them, unless another law requires longer.</p>
       <p>When you center the map on your position, the map provider (Google Maps) loads map images for that area, as described in our <a href="/privacy" className="font-bold text-primary underline">Privacy Policy</a>.</p>
     </Section>
     <Section title="6. Sharing with others">
-      <p>We do not provide your location to third parties. If we ever need to, we will ask for your separate consent first and notify you each time it is provided, as the law requires.</p>
+      <p>We do not provide your location to third parties, including partner stores. Partner store visits are confirmed without your location. If we ever need to provide it, we will first tell you who receives it and why, ask for your separate consent, and notify you each time it is provided, as the law requires.</p>
     </Section>
     <Section title="7. Your rights">
       <ul className="list-disc space-y-1 pl-5">
         <li>You can withdraw your consent at any time: Profile → Settings (⚙️) → "Withdraw location consent", or turn off location access in your phone or browser settings.</li>
-        <li>You can ask us to stop processing your location temporarily, and ask for information about how your location was used.</li>
+        <li>You can ask us to stop processing your location temporarily.</li>
+        <li>You can ask to see, or to correct, the record of how your location was used, by contacting us at the address below. We will respond without delay.</li>
       </ul>
     </Section>
     <Section title="8. Children">
-      <p>K-Quest is not intended for children under 14, and we do not knowingly offer location features to them. If a child under 14 uses them, a legal guardian's consent is required.</p>
+      <p>Only people aged 14 or older may use K-Quest's location features: you confirm your age when you sign up and when you agree to these terms. We do not offer location features to children under 14, because that would require a legal guardian's consent.</p>
     </Section>
     <Section title="9. Location information manager and contact">
       <p>{LEGAL_OPERATOR_NAME}. Location information manager and contact: {contactLine()}.</p>

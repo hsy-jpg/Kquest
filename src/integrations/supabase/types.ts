@@ -14,6 +14,30 @@ export type Database = {
   }
   public: {
     Tables: {
+      location_usage_logs: {
+        Row: {
+          id: number
+          user_id: string
+          feature: string
+          provided_to: string | null
+          created_at: string
+        }
+        Insert: {
+          id?: never
+          user_id?: string
+          feature: string
+          provided_to?: string | null
+          created_at?: string
+        }
+        Update: {
+          id?: never
+          user_id?: string
+          feature?: string
+          provided_to?: string | null
+          created_at?: string
+        }
+        Relationships: []
+      }
       content_reports: {
         Row: {
           id: string
