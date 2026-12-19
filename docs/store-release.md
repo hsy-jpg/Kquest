@@ -5,7 +5,7 @@
 
 ## 빌드 방법
 1. `npm ci`
-2. `.env`에 `VITE_SUPABASE_URL`, `VITE_SUPABASE_PUBLISHABLE_KEY`를 넣습니다(Vercel과 같은 값).
+2. `.env.native.example`을 복사해 `.env.native`를 만들고 값을 넣습니다(Supabase는 Vercel과 같은 값, 지도 키는 아래 '지도 키' 참고).
 3. iOS: Mac + Xcode에서 `npm run cap:ios` → Signing & Capabilities에서 팀 선택 → Product › Archive → App Store Connect 업로드
 4. Android: Android Studio에서 `npm run cap:android` → Build › Generate Signed App Bundle(.aab) → Play Console 업로드
 
@@ -25,7 +25,7 @@
 ## 직접 해야 하는 일
 - [x] **앱 아이콘·스플래시**: `assets/`의 원본으로 iOS·Android 세트를 만들어 넣었어요. 바꾸려면 `assets/icon-only.png`(1024×1024) 등을 교체하고 `npx @capacitor/assets generate --ios --android`를 다시 실행하세요.
 - [x] **스크린샷**: 프로젝트 파일 `store-assets/`에 iPhone 6.9"(1320×2868) 5장, Android(1080×1920) 5장, Play 그래픽 이미지(1024×500)가 있어요. 행사 화면은 날짜가 지나면 다시 찍어 주세요.
-- [ ] **Google Maps API 키 허용 목록**에 네이티브 앱 주소 추가: iOS `capacitor://localhost`, Android `https://localhost`
+- [ ] **지도 키(앱 전용)**: Google Cloud Console › API 및 서비스 › 사용자 인증 정보 › 사용자 인증 정보 만들기 › API 키. 이름 `kquest-app`, 애플리케이션 제한사항 '없음'(iOS 앱은 웹사이트 주소를 보내지 않아 웹사이트 제한을 걸면 지도가 안 떠요), API 제한사항 'Maps JavaScript API'만 선택. 할당량 메뉴에서 하루 요청 수 상한도 걸어 두세요. 이 키를 `.env.native`의 `VITE_GOOGLE_MAPS_API_KEY`에 넣습니다. 웹(Vercel) 키는 그대로 두세요.
 - [ ] **Supabase Auth › URL Configuration**에 `capacitor://localhost`, `https://localhost` 추가(비밀번호 재설정 링크)
 - [ ] **App Store Connect › 앱 개인정보**: 이메일, 사진, 사용자 콘텐츠, 사용 데이터(제품 상호작용) 수집 / 추적 안 함 / 위치는 서버로 수집하지 않음
 - [ ] **Play Console › 데이터 보안**: 위 내용과 같게, "전송 중 암호화됨", "삭제 요청 가능" 체크
