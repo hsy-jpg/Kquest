@@ -1,0 +1,103 @@
+name: Android build (signed AAB)
+
+# Builds the Capacitor Android app in the cloud and keeps the signed
+# .aab (for Google Play) and .apk (to install directly on a phone)
+# as downloadable artifacts. Run it from Actions › "Android build" › Run workflow.
+# Setup guide: docs/cloud-builds.md
+
+on:
+  workflow_dispatch:
+    inputs:
+      version_name:
+        description: 'Version shown in the store (e.g. 1.0.0)'
+        required: true
+        default: '1.0.0'
+
+permissions:
+  contents: read
+
+concurrency:
+  group: android-build
+  cancel-in-progress: false
+
+jobs:
+  android:
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    env:
+      VITE_SUPABASE_URL: ${{ secrets.VITE_SUPABASE_URL }}
+      VITE_SUPABASE_PUBLISHABLE_KEY: ${{ secrets.VITE_SUPABASE_PUBLISHABLE_KEY }}
+      VITE_GOOGLE_MAPS_API_KEY: ${{ secrets.VITE_GOOGLE_MAPS_API_KEY }}
+      VITE_GOOGLE_MAPS_MAP_ID: ${{ secrets.VITE_GOOGLE_MAPS_MAP_ID }}
+      ANDROID_KEYSTORE_BASE64: ${{ secrets.ANDROID_KEYSTORE_BASE64 }}
+      KQUEST_UPLOAD_STORE_PASSWORD: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
+      KQUEST_UPLOAD_KEY_ALIAS: ${{ secrets.ANDROID_KEY_ALIAS }}
+      KQUEST_UPLOAD_KEY_PASSWORD: ${{ secrets.ANDROID_KEY_PASSWORD }}
+    steps:
+      - name: Check that every secret is set
+        run: |
+          missing=""
+          for name in VITE_SUPABASE_URL VITE_SUPABASE_PUBLISHABLE_KEY VITE_GOOGLE_MAPS_API_KEY \
+                      ANDROID_KEYSTORE_BASE64 KQUEST_UPLOAD_STORE_PASSWORD KQUEST_UPLOAD_KEY_ALIAS KQUEST_UPLOAD_KEY_PASSWORD; do
+            if [ -z "${!name}" ]; then missing="$missing $name"; fi
+          done
+          if [ -n "$missing" ]; then
+            echo "::error::GitHub Secret이 비어 있어요 (docs/cloud-builds.md 참고):$missing"
+            exit 1
+          fi
+
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+          cache: npm
+
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '21'
+          cache: gradle
+
+      - name: Install web dependencies
+        run: npm ci
+
+      - name: Build the web app for the native shell
+        # Vite reads VITE_* from the environment above; no .env file is written.
+        run: npx vite build --mode native
+
+      - name: Copy the web build into the Android project
+        run: npx cap sync android
+
+      - name: Restore the upload keystore from secrets
+        run: |
+          echo "$ANDROID_KEYSTORE_BASE64" | base64 --decode > "$RUNNER_TEMP/upload.jks"
+          echo "KQUEST_UPLOAD_STORE_FILE=$RUNNER_TEMP/upload.jks" >> "$GITHUB_ENV"
+
+      - name: Build signed AAB and APK
+        working-directory: android
+        run: |
+          chmod +x gradlew
+          ./gradlew --no-daemon bundleRelease assembleRelease \
+            -PversionCode=${{ github.run_number }} \
+            -PversionName='${{ inputs.version_name }}'
+
+      - name: Remove the keystore from the runner
+        if: always()
+        run: rm -f "$RUNNER_TEMP/upload.jks"
+
+      - name: Keep the AAB (for Google Play)
+        uses: actions/upload-artifact@v4
+        with:
+          name: kquest-android-aab-${{ inputs.version_name }}-${{ github.run_number }}
+          path: android/app/build/outputs/bundle/release/*.aab
+          if-no-files-found: error
+          retention-days: 30
+
+      - name: Keep the APK (install directly on an Android phone)
+        uses: actions/upload-artifact@v4
+        with:
+          name: kquest-android-apk-${{ inputs.version_name }}-${{ github.run_number }}
+          path: android/app/build/outputs/apk/release/*.apk
+          if-no-files-found: error
+          retention-days: 30

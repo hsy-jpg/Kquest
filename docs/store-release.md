@@ -4,6 +4,8 @@
 웹 앱을 그대로 감싸므로 기능 코드는 `src/`만 고치면 됩니다.
 
 ## 빌드 방법
+> Mac에 Xcode·Android Studio를 설치하지 않고 GitHub 클라우드에서 빌드하려면 [cloud-builds.md](cloud-builds.md)를 보세요.
+
 1. `npm ci`
 2. `.env.native.example`을 복사해 `.env.native`를 만들고 값을 넣습니다(Supabase는 Vercel과 같은 값, 지도 키는 아래 '지도 키' 참고).
 3. iOS: Mac + Xcode에서 `npm run cap:ios` → Signing & Capabilities에서 팀 선택 → Product › Archive → App Store Connect 업로드
