@@ -14,6 +14,9 @@ import { useMyJournalEntries, useCreateJournalEntry } from "@/features/journal/u
 import { badges, computeUnlockedBadges } from "@/data/badges";
 import { levelFromXp, levelTitle } from "@/lib/leveling";
 import MyTripBoard from "@/components/MyTripBoard";
+import { toast } from "sonner";
+import { hasLocationConsent, withdrawLocationConsent } from "@/lib/consent";
+import { forgetLocation } from "@/features/location/userLocation";
 
 const REWARD_CHART_SIZE = 10;
 const MOCK_QUESTS_BASELINE = 12;
@@ -76,6 +79,18 @@ const Profile = () => {
             <DropdownMenuItem onSelect={() => { window.location.href = "/guide.html"; }}>How to use K-Quest</DropdownMenuItem>
             <DropdownMenuItem onSelect={() => navigate("/privacy")}>Privacy Policy</DropdownMenuItem>
             <DropdownMenuItem onSelect={() => navigate("/terms")}>Terms of Service</DropdownMenuItem>
+            <DropdownMenuItem onSelect={() => navigate("/location-terms")}>Location-Based Service Terms</DropdownMenuItem>
+            {hasLocationConsent() && (
+              <DropdownMenuItem
+                onSelect={() => {
+                  withdrawLocationConsent();
+                  forgetLocation();
+                  toast.success("Location consent withdrawn. We'll ask again before using your location.");
+                }}
+              >
+                Withdraw location consent
+              </DropdownMenuItem>
+            )}
             <DropdownMenuSeparator />
             <DropdownMenuItem className="text-destructive focus:text-destructive" onSelect={() => setDeleteOpen(true)}>
               Delete account

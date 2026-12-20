@@ -24,6 +24,7 @@ dist-ssr
 *.sw?
 
 .env
+.env.native
 
 # Weekly generated data and local diagnostics (never include credentials).
 artifacts/tourapi-weekly/

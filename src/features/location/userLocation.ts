@@ -1,11 +1,13 @@
 import { useSyncExternalStore } from "react";
+import { hasLocationConsent } from "@/lib/consent";
 
 /**
  * One shared, in-memory location state for the whole app.
  *
  * Privacy: coordinates are kept only in memory for this session and are used
  * on the device to measure distances. They are never written to storage or
- * sent to K-Quest servers.
+ * sent to K-Quest servers. Only the fact of use (who, when, which feature) is
+ * logged, as the Location Information Act requires.
  */
 export type LocationStatus =
   | "unknown" // not checked yet
@@ -51,7 +53,9 @@ export async function checkPermission(): Promise<void> {
     const apply = () => {
       if (permission.state === "denied") setState({ status: "denied", position: null });
       else if (permission.state === "granted") {
-        if (!state.position && state.status !== "locating") void requestLocation();
+        // Only use an existing OS permission once the traveler agreed to the Location-Based Service Terms.
+        if (!state.position && state.status !== "locating" && hasLocationConsent()) void requestLocation();
+        else if (!state.position && state.status === "unknown") setState({ status: "prompt" });
       } else if (state.status === "unknown") setState({ status: "prompt" });
     };
     apply();
@@ -59,6 +63,11 @@ export async function checkPermission(): Promise<void> {
   } catch {
     // Some browsers reject the geolocation permission name; we'll learn the state on request.
   }
+}
+
+/** Records the use (no coordinates) for 위치정보법 Art. 16(2); loaded lazily so tests and boot stay light. */
+function logUse(feature: "NEARBY_QUESTS" | "MAP_LOCATE") {
+  return import("./locationUsageLog").then((m) => m.logLocationUse(feature)).catch(() => undefined);
 }
 
 /** Asks the browser for the current position. Call only after the user tapped "Allow". */
@@ -73,6 +82,7 @@ export function requestLocation(): Promise<Coordinates | null> {
       ({ coords }) => {
         const position = { latitude: coords.latitude, longitude: coords.longitude };
         setState({ status: "granted", position });
+        void logUse("NEARBY_QUESTS");
         resolve(position);
       },
       (error) => {
@@ -102,6 +112,11 @@ export function formatDistanceKm(km: number): string {
   if (km < 1) return `${Math.max(50, Math.round(km * 1000 / 50) * 50)} m`;
   if (km < 10) return `${km.toFixed(1)} km`;
   return `${Math.round(km)} km`;
+}
+
+/** Drops the in-memory position, e.g. after location consent is withdrawn. */
+export function forgetLocation() {
+  setState({ status: state.status === "unsupported" ? "unsupported" : "prompt", position: null });
 }
 
 /** Test helper. */

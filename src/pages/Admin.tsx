@@ -1,7 +1,7 @@
 import type { ReactNode } from "react";
 import { useQuery } from "@tanstack/react-query";
 import { Link } from "react-router-dom";
-import { BarChart3, Camera, ListChecks, ShieldAlert, Store, FileSpreadsheet } from "lucide-react";
+import { BarChart3, Camera, Flag, ListChecks, ShieldAlert, Store, FileSpreadsheet } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { useAuth } from "@/contexts/AuthContext";
@@ -11,6 +11,7 @@ import QuestsTab from "@/features/admin/QuestsTab";
 import StatsTab from "@/features/admin/StatsTab";
 import StoreReportTab from "@/features/admin/StoreReportTab";
 import StoresTab from "@/features/admin/StoresTab";
+import ReportsTab from "@/features/admin/ReportsTab";
 
 function Notice({ title, body, action }: { title: string; body: string; action?: ReactNode }) {
   return (
@@ -92,12 +93,14 @@ const Admin = () => {
             <TabsTrigger value="stats" className="gap-1.5"><BarChart3 size={15} /> 퀘스트 통계</TabsTrigger>
             <TabsTrigger value="report" className="gap-1.5"><FileSpreadsheet size={15} /> 매장 리포트</TabsTrigger>
             <TabsTrigger value="stores" className="gap-1.5"><Store size={15} /> 매장 관리</TabsTrigger>
+            <TabsTrigger value="reports" className="gap-1.5"><Flag size={15} /> 신고</TabsTrigger>
           </TabsList>
           <TabsContent value="quests"><QuestsTab /></TabsContent>
           <TabsContent value="review"><ProofReviewTab /></TabsContent>
           <TabsContent value="stats"><StatsTab /></TabsContent>
           <TabsContent value="report"><StoreReportTab /></TabsContent>
           <TabsContent value="stores"><StoresTab /></TabsContent>
+          <TabsContent value="reports"><ReportsTab /></TabsContent>
         </Tabs>
       </main>
     </div>

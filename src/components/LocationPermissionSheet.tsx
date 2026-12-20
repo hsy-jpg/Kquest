@@ -1,4 +1,7 @@
+import { useEffect, useState } from "react";
 import { Link } from "react-router-dom";
+import { Checkbox } from "@/components/ui/checkbox";
+import { hasLocationConsent, recordLocationConsent } from "@/lib/consent";
 import { Loader2, MapPin, Navigation, ShieldCheck, Smartphone } from "lucide-react";
 import { Drawer, DrawerContent, DrawerDescription, DrawerTitle } from "@/components/ui/drawer";
 import { Button } from "@/components/ui/button";
@@ -32,8 +35,22 @@ function deviceHelp(): string {
  */
 const LocationPermissionSheet = ({ open, onOpenChange, onGranted, onChooseRegion }: Props) => {
   const { status, request } = useUserLocation();
+  const [alreadyAgreed, setAlreadyAgreed] = useState(hasLocationConsent);
+  const [agreed, setAgreed] = useState(false);
+
+  useEffect(() => {
+    if (open) {
+      setAlreadyAgreed(hasLocationConsent());
+      setAgreed(false);
+    }
+  }, [open]);
 
   const allow = async () => {
+    if (!alreadyAgreed) {
+      if (!agreed) return;
+      recordLocationConsent();
+      setAlreadyAgreed(true);
+    }
     const position = await request();
     if (position) {
       onGranted?.();
@@ -100,16 +117,27 @@ const LocationPermissionSheet = ({ open, onOpenChange, onGranted, onChooseRegion
                 <span><b>Stays on your phone.</b> Distances are calculated on your device; we don't store your location.</span>
               </li>
             </ul>
-            <p className="mt-4 text-center text-[11px] text-muted-foreground">
-              Your browser will ask next. See our{" "}
-              <Link to="/privacy" className="font-bold text-primary underline" onClick={() => onOpenChange(false)}>Privacy Policy</Link>.
-            </p>
+            {alreadyAgreed ? (
+              <p className="mt-4 text-center text-[11px] text-muted-foreground">
+                Your phone will ask next. See our{" "}
+                <Link to="/location-terms" className="font-bold text-primary underline" onClick={() => onOpenChange(false)}>Location-Based Service Terms</Link>.
+              </p>
+            ) : (
+              <label className="mt-4 flex cursor-pointer items-start gap-3 rounded-2xl border border-border bg-muted/50 p-3 text-xs leading-relaxed">
+                <Checkbox checked={agreed} onCheckedChange={(value) => setAgreed(value === true)} className="mt-0.5" aria-label="I am 14 or older and agree to the Location-Based Service Terms" />
+                <span>
+                  <b>(Required)</b> I am 14 or older and agree to the{" "}
+                  <Link to="/location-terms" className="font-bold text-primary underline" onClick={() => onOpenChange(false)}>Location-Based Service Terms</Link>{" "}
+                  for using my location. Your phone will ask for permission next.
+                </span>
+              </label>
+            )}
           </>
         )}
 
         <div className="mt-5 flex flex-col gap-2">
           {!denied && !unsupported && (
-            <Button className="h-12 rounded-xl text-base font-extrabold" onClick={allow} disabled={status === "locating"}>
+            <Button className="h-12 rounded-xl text-base font-extrabold" onClick={allow} disabled={status === "locating" || (!alreadyAgreed && !agreed)}>
               {status === "locating" ? <><Loader2 className="animate-spin" size={18} /> Finding you…</> : unavailable ? "Try again" : "Allow location"}
             </Button>
           )}

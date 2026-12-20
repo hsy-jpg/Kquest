@@ -8,6 +8,17 @@ import { Label } from "@/components/ui/label";
 import { Tabs, TabsList, TabsTrigger, TabsContent } from "@/components/ui/tabs";
 import { useAuth } from "@/contexts/AuthContext";
 import TigerAvatar from "@/components/TigerAvatar";
+import { Checkbox } from "@/components/ui/checkbox";
+import { buildSignupConsents, recordLocationConsent } from "@/lib/consent";
+
+type ConsentKey = "age14" | "terms" | "privacy" | "location";
+const CONSENT_ITEMS: { key: ConsentKey; required: boolean; label: React.ReactNode }[] = [
+  { key: "age14", required: true, label: "I am 14 years old or older" },
+  { key: "terms", required: true, label: <>I agree to the <Link to="/terms" className="font-bold text-primary underline">Terms of Service</Link></> },
+  { key: "privacy", required: true, label: <>I agree to the collection and use of my personal information as described in the <Link to="/privacy" className="font-bold text-primary underline">Privacy Policy</Link></> },
+  { key: "location", required: false, label: <>I agree to the <Link to="/location-terms" className="font-bold text-primary underline">Location-Based Service Terms</Link> (for "near me" features)</> },
+];
+const NO_CONSENTS: Record<ConsentKey, boolean> = { age14: false, terms: false, privacy: false, location: false };
 
 const Login = () => {
   const navigate = useNavigate();
@@ -22,6 +33,9 @@ const Login = () => {
   const [showForgotPassword, setShowForgotPassword] = useState(false);
   const [isRecovery, setIsRecovery] = useState(searchParams.get("recovery") === "1");
   const [passwordUpdated, setPasswordUpdated] = useState(false);
+  const [consents, setConsents] = useState<Record<ConsentKey, boolean>>(NO_CONSENTS);
+  const allConsented = CONSENT_ITEMS.every(({ key }) => consents[key]);
+  const requiredConsented = CONSENT_ITEMS.every(({ key, required }) => !required || consents[key]);
 
   useEffect(() => {
     if (searchParams.get("recovery") === "1") setIsRecovery(true);
@@ -32,9 +46,11 @@ const Login = () => {
     setError(null);
     setSubmitting(true);
     try {
+      if (!requiredConsented) throw new Error("Please agree to the required items to create an account.");
       const problem = await validateNewPassword(password);
       if (problem) throw new Error(problem);
-      await signUp(email, password);
+      await signUp(email, password, { consents: buildSignupConsents(consents.location) });
+      if (consents.location) recordLocationConsent();
       navigate("/profile");
     } catch (err) {
       setError(err instanceof Error ? err.message : "Could not sign up.");
@@ -199,15 +215,38 @@ const Login = () => {
                   onChange={(e) => setPassword(e.target.value)}
                 />
               </div>
+              <fieldset className="rounded-2xl border border-border bg-card p-3">
+                <legend className="sr-only">Agreements</legend>
+                <label className="flex cursor-pointer items-center gap-3 pb-3 text-sm font-extrabold">
+                  <Checkbox
+                    checked={allConsented}
+                    onCheckedChange={(value) => {
+                      const on = value === true;
+                      setConsents({ age14: on, terms: on, privacy: on, location: on });
+                    }}
+                  />
+                  Agree to all
+                </label>
+                <div className="space-y-2.5 border-t border-border pt-3">
+                  {CONSENT_ITEMS.map(({ key, required, label }) => (
+                    <label key={key} className="flex cursor-pointer items-start gap-3 text-xs leading-relaxed">
+                      <Checkbox
+                        className="mt-0.5"
+                        checked={consents[key]}
+                        onCheckedChange={(value) => setConsents((current) => ({ ...current, [key]: value === true }))}
+                      />
+                      <span>
+                        <b className={required ? "text-primary" : "text-muted-foreground"}>{required ? "(Required)" : "(Optional)"}</b> {label}
+                      </span>
+                    </label>
+                  ))}
+                </div>
+                <p className="mt-3 text-[11px] text-muted-foreground">You can use every feature except "near me" without the optional agreement, and change it later in Settings.</p>
+              </fieldset>
               {error && <p role="alert" className="text-xs text-destructive">{error}</p>}
-              <Button type="submit" className="w-full rounded-xl h-12 font-bold" disabled={submitting}>
+              <Button type="submit" className="w-full rounded-xl h-12 font-bold" disabled={submitting || !requiredConsented}>
                 {submitting ? "Creating account..." : "Create Account"}
               </Button>
-              <p className="text-center text-[11px] text-muted-foreground">
-                By creating an account you agree to our{" "}
-                <Link to="/terms" className="font-bold text-primary underline">Terms</Link> and{" "}
-                <Link to="/privacy" className="font-bold text-primary underline">Privacy Policy</Link>.
-              </p>
             </form>
           </TabsContent>
 

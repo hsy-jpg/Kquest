@@ -27,7 +27,7 @@ import JournalEntryPage from "./pages/JournalEntry";
 import PublicProfile from "./pages/PublicProfile";
 import NotFound from "./pages/NotFound";
 import TigerRoom from "./pages/TigerRoom";
-import { PrivacyPolicy, TermsOfService } from "./pages/Legal";
+import { LocationTerms, PrivacyPolicy, TermsOfService } from "./pages/Legal";
 import Splash from "./components/Splash";
 import PersonalizationGate from "./components/PersonalizationGate";
 import { AuthProvider } from "./contexts/AuthContext";
@@ -82,6 +82,7 @@ const AppRoutes = () => (
     <Route path="/login" element={<Login />} />
     <Route path="/privacy" element={<PrivacyPolicy />} />
     <Route path="/terms" element={<TermsOfService />} />
+    <Route path="/location-terms" element={<LocationTerms />} />
     <Route path="/journal/:id" element={<JournalEntryPage />} />
     <Route path="/traveler/:userId" element={<PublicProfile />} />
     <Route path="/quest/:id" element={<QuestDetail />} />

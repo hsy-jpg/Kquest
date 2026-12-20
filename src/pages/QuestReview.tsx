@@ -6,6 +6,8 @@ import { Textarea } from "@/components/ui/textarea";
 import { quests } from "@/data/quests";
 import { usePublishedQuest } from "@/features/quests/usePublishedQuests";
 import { useQuestReviews, useSubmitQuestReview } from "@/features/quests/useQuestReviews";
+import ContentActionsMenu from "@/components/ContentActionsMenu";
+import { useBlockedUserIds, withoutBlocked } from "@/features/moderation/moderation";
 
 
 const QuestReview = () => {
@@ -23,7 +25,9 @@ const QuestReview = () => {
     : mockQuest
       ? { mockQuestId: mockQuest.id }
       : {};
-  const { data: realReviews } = useQuestReviews(target);
+  const { data: fetchedReviews } = useQuestReviews(target);
+  const blocked = useBlockedUserIds();
+  const realReviews = fetchedReviews ? withoutBlocked(fetchedReviews, blocked) : undefined;
   const submitReview = useSubmitQuestReview(target);
 
   if (isLoading && !mockQuest) {
@@ -146,6 +150,7 @@ const QuestReview = () => {
                       <Star key={s} size={13} className={s <= r.rating ? "text-[hsl(38_95%_55%)] fill-[hsl(38_95%_55%)]" : "text-muted-foreground/30"} />
                     ))}
                   </div>
+                  {!r.isMine && <ContentActionsMenu targetType="QUEST_REVIEW" targetId={r.id} targetUserId={r.userId} />}
                 </div>
                 <p className="text-xs text-muted-foreground leading-relaxed">{r.reviewText}</p>
               </div>

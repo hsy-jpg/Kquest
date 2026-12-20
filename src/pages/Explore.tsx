@@ -12,6 +12,7 @@ import type { SupabaseQuestCard } from "@/features/quests/supabaseQuestAdapter";
 import { matchesQuestSearch } from "@/lib/questSearch";
 import LocationPermissionSheet from "@/components/LocationPermissionSheet";
 import { distanceKm, formatDistanceKm, useUserLocation } from "@/features/location/userLocation";
+import { logLocationUse } from "@/features/location/locationUsageLog";
 import { isUnavailableNow } from "@/features/quests/eventAvailability";
 
 const questKm = (quest: Quest, from: { latitude: number; longitude: number } | null): number | null =>
@@ -138,11 +139,13 @@ const Explore = () => {
       return;
     }
     googleMapRef.current?.showPosition(position);
+    void logLocationUse("MAP_LOCATE");
   };
 
   useEffect(() => {
     if (!centerOnMe || !position) return;
     googleMapRef.current?.showPosition(position);
+    void logLocationUse("MAP_LOCATE");
     setCenterOnMe(false);
   }, [centerOnMe, position]);
   const filteredMapQuests = filteredQuests.filter((quest): quest is SupabaseQuestCard =>

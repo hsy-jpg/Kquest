@@ -3,6 +3,8 @@ import { Button } from "@/components/ui/button";
 import { useNavigate } from "react-router-dom";
 import { useDiscoverableProfiles, useToggleFriend, useXpLeaderboard } from "@/features/social/useFriends";
 import { useJournalFeed, useToggleJournalLike } from "@/features/journal/useJournal";
+import ContentActionsMenu from "@/components/ContentActionsMenu";
+import { useBlockedUserIds, withoutBlocked } from "@/features/moderation/moderation";
 
 const actions = [
   { label: "Join Group", desc: "Find travelers near you", icon: Users, color: "text-primary", path: "/community/groups" },
@@ -18,7 +20,9 @@ const Community = () => {
   const navigate = useNavigate();
   const { data: profiles } = useDiscoverableProfiles();
   const { data: leaderboard } = useXpLeaderboard();
-  const { data: feed } = useJournalFeed();
+  const { data: rawFeed } = useJournalFeed();
+  const blocked = useBlockedUserIds();
+  const feed = rawFeed ? withoutBlocked(rawFeed, blocked) : undefined;
   const toggleFriend = useToggleFriend();
   const toggleLike = useToggleJournalLike();
 
@@ -151,10 +155,11 @@ const Community = () => {
             </div>
           )}
           {(feed ?? []).map((post) => (
+            <div key={post.id} className="relative">
+            <ContentActionsMenu targetType="JOURNAL_ENTRY" targetId={post.id} targetUserId={post.userId} className="absolute right-3 top-3 z-10" />
             <button
-              key={post.id}
               onClick={() => navigate(`/journal/${post.id}`)}
-              className="text-left rounded-2xl bg-card border border-border p-4 shadow-sm"
+              className="w-full text-left rounded-2xl bg-card border border-border p-4 shadow-sm"
             >
               <div className="flex items-center gap-3 mb-2">
                 <div className="w-9 h-9 rounded-full bg-primary/10 flex items-center justify-center text-base">
@@ -185,6 +190,7 @@ const Community = () => {
                 </span>
               </div>
             </button>
+            </div>
           ))}
         </div>
       </div>

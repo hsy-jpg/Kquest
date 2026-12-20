@@ -8,6 +8,7 @@ export interface QuestReviewTarget {
 
 export interface QuestReview {
   id: string;
+  userId: string;
   rating: number;
   reviewText: string;
   createdAt: string;
@@ -32,6 +33,7 @@ export async function fetchQuestReviews(target: QuestReviewTarget): Promise<Ques
 
   return (data ?? []).map((row) => ({
     id: row.id,
+    userId: row.user_id,
     rating: row.rating,
     reviewText: row.review_text,
     createdAt: row.created_at,
