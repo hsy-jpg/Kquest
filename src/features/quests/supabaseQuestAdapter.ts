@@ -65,6 +65,8 @@ export interface QuestExperienceDetails {
 }
 
 export interface SupabaseQuestCard extends Quest {
+  sourcePlaceTitle?: string;
+  seasonalSourceText?: string;
   databaseId: string;
   questId: string;
   sourceContentId: string;
@@ -327,6 +329,8 @@ export function adaptPublishedQuest(record: PublishedQuestRecord): SupabaseQuest
 
   return {
     databaseId: record.id,
+    sourcePlaceTitle: record.tour_places?.title ?? record.title,
+    seasonalSourceText: [record.tour_places?.title, record.tour_places?.description].filter(Boolean).join(" "),
     id: numericCardId(record.source_content_id, record.quest_id),
     title: record.title,
     subtitle: summary(description),

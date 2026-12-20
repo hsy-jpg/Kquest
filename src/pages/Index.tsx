@@ -12,8 +12,8 @@ import { selectHomeForYouQuests } from "@/features/quests/homeForYou";
 import { usePublishedQuests } from "@/features/quests/usePublishedQuests";
 import { rankForYouQuests } from "@/features/quests/forYouRecommendations";
 import { useQuestEventSignals } from "@/features/quests/useQuestEventSignals";
-import { useQuestPopularity } from "@/features/quests/useQuestPopularity";
-import { MIN_TRENDING_QUESTS, rankTrendingQuests } from "@/features/quests/trendingQuests";
+import { rankTrendingQuests } from "@/features/quests/trendingRecommendations";
+import { useSeasonalClock } from "@/features/quests/useSeasonalTrending";
 import { rankForTodayQuests } from "@/features/quests/forTodayRecommendations";
 import { eventBadge, eventStatus, isTimeLimited, isUnavailableNow } from "@/features/quests/eventAvailability";
 import { distanceKm, formatDistanceKm, useUserLocation } from "@/features/location/userLocation";
@@ -73,14 +73,11 @@ const Index = () => {
     isLoading: publishedQuestsLoading,
     isError: publishedQuestsError,
   } = usePublishedQuests();
-  const { data: questPopularity } = useQuestPopularity();
-  // Trending only when real traveler activity backs it; otherwise say what the list really is.
-  const rankedTrending = useMemo(
-    () => publishedQuests && questPopularity ? rankTrendingQuests(publishedQuests, questPopularity, 8) : [],
-    [publishedQuests, questPopularity],
+  const seasonalNow = useSeasonalClock();
+  const trendingQuests = useMemo(
+    () => rankTrendingQuests(publishedQuestsError ? [] : publishedQuests ?? [], 3, seasonalNow),
+    [publishedQuests, publishedQuestsError, seasonalNow],
   );
-  const hasRealTrending = rankedTrending.length >= MIN_TRENDING_QUESTS;
-  const trendingQuests: Quest[] = hasRealTrending ? rankedTrending : localQuests;
   const { data: questEventSignals = [] } = useQuestEventSignals();
   const personalizedPublished = useMemo(
     () => prefs && publishedQuests ? rankForYouQuests(publishedQuests, prefs, questEventSignals, 6, new Date(), recentForYouIds, position) : publishedQuests,
@@ -543,18 +540,20 @@ const Index = () => {
       <div>
         <div className="flex items-center justify-between mb-3 px-5">
           <div className="flex items-center gap-2">
-            {hasRealTrending ? <TrendingUp size={18} className="text-secondary" /> : <Star size={18} className="text-secondary" />}
-            <h2 className="text-lg font-bold">{hasRealTrending ? "Trending Quests" : "Local Favorites"}</h2>
+            <TrendingUp size={18} className="text-secondary" />
+            <h2 className="text-lg font-bold">Trending Quests</h2>
           </div>
-          <button onClick={() => navigate(hasRealTrending ? "/quests?view=trending#individual-quests" : "/quests?view=favorites#individual-quests")} className="flex items-center gap-0.5 text-xs font-bold text-primary">
+          <button onClick={() => navigate("/quests?view=trending#individual-quests")} className="flex items-center gap-0.5 text-xs font-bold text-primary">
             See all <ChevronRight size={14} />
           </button>
         </div>
+        <p className="px-5 mb-3 text-xs text-muted-foreground">Seasonal picks for this month in Korea</p>
         <div className="flex gap-3 overflow-x-auto pb-2 px-5 scrollbar-hide">
+          {!trendingQuests.length && <p role="status" className="py-5 text-sm text-muted-foreground">{publishedQuestsLoading ? "Finding seasonal quests…" : publishedQuestsError ? "Seasonal quests could not be loaded. Please try again." : "No verified seasonal quests are available right now. Check back soon."}</p>}
           {trendingQuests.map((q) => (
             <button
               key={q.id}
-              onClick={() => navigate(`/quest/${q.id}`)}
+              onClick={() => navigate(`/quest/${q.questId}`)}
               className="min-w-[200px] max-w-[200px] rounded-2xl overflow-hidden border border-border shadow-sm text-left transition-transform active:scale-[0.97] shrink-0"
             >
               <div className="h-28 relative">
@@ -572,6 +571,7 @@ const Index = () => {
                 </span>
               </div>
               <div className="p-3 bg-card">
+                <p className="mb-1 text-[10px] font-bold text-primary">{q.trendingReason}</p>
                 <p className="text-[11px] text-muted-foreground line-clamp-1">{q.subtitle}</p>
                 <div className="flex items-center justify-between mt-2">
                   <span className={`text-[10px] font-bold px-2 py-0.5 rounded-full ${difficultyColor(q.difficulty)}`}>

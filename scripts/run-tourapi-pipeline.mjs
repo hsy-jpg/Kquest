@@ -2,6 +2,8 @@
 
 import { mkdir, readFile, writeFile } from "node:fs/promises";
 import { dirname, resolve } from "node:path";
+import { pathToFileURL } from "node:url";
+import { LEGAL_REGION_CODES, legacyRegionCode, loadEnvironment, koreaDate, selectSeasonalFestivals } from "./tourapi-config.mjs";
 import { fill, selectVariant, buildDescription } from "./test-tour-quest-generation.mjs";
 
 const API_BASE = "https://apis.data.go.kr/B551011/EngService2";
@@ -31,6 +33,8 @@ function parseArgs(argv) {
     maxItems,
     outputDir: resolve(value("--output-dir", "artifacts/kquest-pipeline")),
     detailsFile: value("--details-file", null),
+    includeEvents: argv.includes("--include-events"),
+    strictDetails: argv.includes("--strict-details"),
   };
 }
 
@@ -83,10 +87,13 @@ function redact(message, serviceKey) {
     .replace(/serviceKey=[^&\s]+/gi, "serviceKey=[REDACTED]");
 }
 
+let requestCount = 0;
 async function requestApi(operation, parameters, serviceKey) {
   const query = new URLSearchParams({ serviceKey, MobileOS: "ETC", MobileApp: "KQuestPipeline", _type: "json", ...parameters });
   for (let attempt = 1; attempt <= 3; attempt += 1) {
     try {
+      requestCount += 1;
+      if (requestCount > 900) throw new Error("TourAPI request budget exhausted (900); no import will run");
       const response = await fetch(`${API_BASE}/${operation}?${query}`, { headers: { Accept: "application/json" }, signal: AbortSignal.timeout(45_000) });
       const text = await response.text();
       if (!response.ok) throw new Error(`HTTP ${response.status}`);
@@ -96,6 +103,7 @@ async function requestApi(operation, parameters, serviceKey) {
       const item = payload?.response?.body?.items?.item;
       return { ok: true, items: arrayify(item), totalCount: Number(payload?.response?.body?.totalCount ?? arrayify(item).length), header };
     } catch (error) {
+      if (requestCount > 900) throw error;
       if (attempt === 3) return { ok: false, items: [], totalCount: 0, error: redact(error?.message, serviceKey) };
       await sleep(500 * (2 ** (attempt - 1)));
     }
@@ -122,12 +130,11 @@ async function collectLists(args, serviceKey) {
   const collected = [];
   for (const combo of combinations) {
     const response = await requestApi("areaBasedList2", {
-      numOfRows: String(Math.min(100, perCombination)), pageNo: "1", areaCode: combo.region,
+      numOfRows: String(Math.min(100, perCombination)), pageNo: "1", lDongRegnCd: LEGAL_REGION_CODES[combo.region],
       contentTypeId: combo.contentTypeId, arrange: "Q",
     }, serviceKey);
     if (!response.ok) {
-      console.warn(`[LIST_FAILED] region=${combo.region} type=${combo.contentTypeId}: ${response.error}`);
-      continue;
+      throw new Error(`[LIST_FAILED] region=${combo.region} type=${combo.contentTypeId}: ${response.error}`);
     }
     collected.push(...response.items.map(item => ({ ...item, _requestedRegion: combo.region })));
     await sleep(80);
@@ -159,7 +166,7 @@ async function collectAllLists(args, serviceKey) {
     let totalCount = 0;
     do {
       const response = await requestApi("areaBasedList2", {
-        numOfRows: "100", pageNo: String(pageNo), areaCode: region, arrange: "Q",
+        numOfRows: "100", pageNo: String(pageNo), lDongRegnCd: LEGAL_REGION_CODES[region], arrange: "Q",
       }, serviceKey);
       if (!response.ok) throw new Error(`[LIST_FAILED] region=${region} page=${pageNo}: ${response.error}`);
       totalCount = response.totalCount;
@@ -197,7 +204,7 @@ function normalizeItem(listItem, common, intro, infoItems, fetch) {
     name: cleanText(item.infoname ?? item.subname),
     text: cleanText(item.infotext ?? item.subdetailoverview),
   })).filter(item => item.name || item.text);
-  const regionCode = String(source.areacode ?? listItem._requestedRegion ?? "");
+  const regionCode = legacyRegionCode(source, listItem._requestedRegion);
   const address = [source.addr1, source.addr2].filter(present).join(" ").trim();
   const overview = cleanText(source.overview);
   const program = cleanText(intro.program ?? intro.programinfo ?? intro.expguide);
@@ -233,6 +240,7 @@ function extractDistrict(address) {
 }
 
 function numberOrNull(value) {
+  if (!present(value)) return null;
   const parsed = Number(value);
   return Number.isFinite(parsed) ? parsed : null;
 }
@@ -365,7 +373,7 @@ function qualityScore(item) {
 
 function dateState(item) {
   if (item.event.endDate && /^\d{8}$/.test(String(item.event.endDate))) {
-    const today = new Date().toISOString().slice(0, 10).replaceAll("-", "");
+    const today = koreaDate();
     if (String(item.event.endDate) < today) return "ENDED";
   }
   return "ACTIVE_OR_FUTURE";
@@ -395,7 +403,7 @@ function decide(item, classification, scores) {
   const blocking = flags.some(flag => [
     "SOURCE_ID_OR_TITLE_MISSING", "LOCATION_INCOMPLETE", "GENERIC_FALLBACK",
     "PROGRAM_AVAILABILITY_UNKNOWN", "ACTIVE_TEMPLATE_SAFETY_REVIEW", "EVENT_START_MISSING", "EVENT_END_MISSING",
-    "VENUE_MISSING", "ROUTE_DIFFICULTY_OR_WEATHER_NOT_VERIFIED", "LOCALITY_NOT_PROVEN",
+    "VENUE_MISSING", "ROUTE_DIFFICULTY_OR_WEATHER_NOT_VERIFIED", "LOCALITY_NOT_PROVEN", "DETAIL_ENRICHMENT_INCOMPLETE",
   ].includes(flag));
   if (hardExcluded) return { selectionStatus: "EXCLUDED", reviewFlags: flags };
   if (!blocking && scores.localScore >= 50 && scores.qualityScore >= 55 && classification.classificationConfidence >= 0.7 && classification.templateId) {
@@ -515,11 +523,29 @@ async function main() {
     normalizedItems = args.all ? collectedDetails : collectedDetails.slice(0, args.maxItems);
     sourceMode = "DETAILS_FILE";
   } else {
-    const env = parseEnv(await readFile(resolve(".env"), "utf8"));
+    const env = await loadEnvironment();
     const serviceKey = env.TOURAPI_SERVICE_KEY;
-    if (!serviceKey) throw new Error("TOURAPI_SERVICE_KEY is missing from .env");
+    if (!serviceKey) throw new Error("TOURAPI_SERVICE_KEY is not configured");
     console.log(`${args.all ? "Collecting all matching" : `Collecting up to ${args.maxItems}`} items from regions ${args.regions.join(", ")}...`);
-    const listItems = await collectLists(args, serviceKey);
+    if (args.regions.some(region => !LEGAL_REGION_CODES[region])) throw new Error("Unknown region ID");
+    let listItems = await collectLists(args, serviceKey);
+    if (args.includeEvents) {
+      const eventCandidates = [];
+      const since = koreaDate(new Date(Date.now() - 120 * 86_400_000));
+      for (let pageNo = 1; pageNo <= 10; pageNo += 1) {
+        const events = await requestApi("searchFestival2", {
+          eventStartDate: since, numOfRows: "100", pageNo: String(pageNo), arrange: "C",
+        }, serviceKey);
+        if (!events.ok) throw new Error(`Festival collection failed: ${events.error}`);
+        eventCandidates.push(...events.items);
+        if (pageNo * 100 >= events.totalCount) break;
+        if (pageNo === 10) throw new Error("Festival results exceed the 10-page safety limit; refresh was not imported");
+      }
+      // Reserve 40 of the 200 weekly detail slots for active/upcoming events.
+      const eventItems = selectSeasonalFestivals(eventCandidates, new Date(), Math.min(40, args.maxItems));
+      listItems = [...new Map([...eventItems, ...listItems].map(item => [String(item.contentid), item])).values()].slice(0, args.maxItems);
+    }
+    if (!listItems.length) throw new Error("TourAPI returned no items; refusing an empty refresh");
     console.log(`Enriching ${listItems.length} unique items with detailCommon2/detailIntro2/detailInfo2...`);
     normalizedItems = await mapLimit(listItems, 3, async (item, index) => {
       const enriched = await enrichItem(item, serviceKey);
@@ -529,6 +555,11 @@ async function main() {
       return enriched;
     });
     sourceMode = "LIVE_API";
+  }
+
+  if (args.strictDetails) {
+    const incomplete = normalizedItems.filter(item => !item.fetch.detailCommon2 || !item.fetch.detailIntro2 || !item.fetch.detailInfo2);
+    if (incomplete.length) throw new Error(`${incomplete.length} sources have incomplete details; existing data will not be overwritten`);
   }
 
   const evaluated = normalizedItems.map(evaluate);
@@ -551,7 +582,9 @@ async function main() {
   console.log(`Saved review items: ${reviewPath}`);
 }
 
-main().catch(error => {
+export { normalizeItem, numberOrNull, evaluate, parseArgs };
+
+if (process.argv[1] && import.meta.url === pathToFileURL(resolve(process.argv[1])).href) main().catch(error => {
   console.error(`Pipeline failed: ${String(error?.message ?? error).replace(/serviceKey=[^&\s]+/gi, "serviceKey=[REDACTED]")}`);
   process.exitCode = 1;
 });

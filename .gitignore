@@ -25,3 +25,9 @@ dist-ssr
 
 .env
 .env.native
+
+# Weekly generated data and local diagnostics (never include credentials).
+artifacts/tourapi-weekly/
+artifacts/tourapi-smoke/
+tmp/
+*.tsbuildinfo

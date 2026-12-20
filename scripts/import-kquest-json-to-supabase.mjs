@@ -2,6 +2,8 @@
 
 import { readFile } from "node:fs/promises";
 import { resolve } from "node:path";
+import { pathToFileURL } from "node:url";
+import { loadEnvironment } from "./tourapi-config.mjs";
 
 const DEFAULT_INPUT_DIR = "artifacts/kquest-pipeline-validation";
 const BATCH_SIZE = 50;
@@ -16,6 +18,7 @@ function parseArgs(argv) {
     dryRun: argv.includes("--dry-run"),
     verifyOnly: argv.includes("--verify-only"),
     allowBatch: argv.includes("--allow-batch"),
+    weekly: argv.includes("--weekly"),
   };
 }
 
@@ -184,6 +187,23 @@ function mapReview(item) {
   };
 }
 
+export function protectedSourceIds(quests, reviews, places) {
+  return new Set([
+    ...[...quests.values()].filter(row => row.status !== "PUBLISHED").map(row => row.source_content_id),
+    ...[...reviews.values()].filter(row => row.status !== "PENDING").map(row => row.source_content_id),
+    ...[...places.values()].filter(row => row.selection_status === "ARCHIVED").map(row => row.source_content_id),
+  ]);
+}
+
+export function questRowForRefresh(item, existing, weekly) {
+  const row = mapQuest(item, existing?.published_at);
+  if (existing) row.quest_id = existing.quest_id;
+  if (weekly && existing) {
+    for (const field of ["title", "description", "steps", "template_id", "quest_type", "secondary_tags", "classification_confidence"]) row[field] = existing[field];
+  }
+  return row;
+}
+
 function newerOrEqual(incoming, existing) {
   if (!existing?.source_modified_time || !incoming.source_modified_time) return true;
   return new Date(incoming.source_modified_time).getTime() >= new Date(existing.source_modified_time).getTime();
@@ -222,6 +242,13 @@ async function restError(response, operation) {
 
 async function existingBySource(client, table, sourceIds, columns = "source_content_id,source_modified_time") {
   if (!sourceIds.length) return new Map();
+  if (sourceIds.length > BATCH_SIZE) {
+    const combined = new Map();
+    for (let offset = 0; offset < sourceIds.length; offset += BATCH_SIZE) {
+      for (const [key, value] of await existingBySource(client, table, sourceIds.slice(offset, offset + BATCH_SIZE), columns)) combined.set(key, value);
+    }
+    return combined;
+  }
   const quoted = sourceIds.map(id => `"${String(id).replaceAll('"', '\\"')}"`).join(",");
   const query = new URLSearchParams({ select: columns, source_content_id: `in.(${quoted})` });
   const response = await fetch(`${client.url}/rest/v1/${table}?${query}`, {
@@ -298,13 +325,26 @@ async function main() {
     return;
   }
 
-  const env = parseEnv(await readFile(resolve(".env"), "utf8"));
+  const env = await loadEnvironment();
   const supabaseUrl = env.SUPABASE_URL ?? env.VITE_SUPABASE_URL;
   const serviceRoleKey = env.SUPABASE_SERVICE_ROLE_KEY;
   if (!supabaseUrl) throw new Error("SUPABASE_URL or VITE_SUPABASE_URL is missing from .env");
   if (!serviceRoleKey) throw new Error("SUPABASE_SERVICE_ROLE_KEY is missing from .env");
 
   const supabase = createRestClient(supabaseUrl, serviceRoleKey);
+
+  // Do not undo editorial decisions during unattended refreshes.
+  if (args.weekly && !args.verifyOnly) {
+    const ids = inputs.places.map(item => String(item.sourceContentId));
+    const [quests, reviews, places] = await Promise.all([
+      existingBySource(supabase, "quests", ids, "source_content_id,status"),
+      existingBySource(supabase, "review_items", ids, "source_content_id,status"),
+      existingBySource(supabase, "tour_places", ids, "source_content_id,selection_status"),
+    ]);
+    const protectedIds = protectedSourceIds(quests, reviews, places);
+    for (const key of ["places", "quests", "reviews"]) inputs[key] = inputs[key].filter(item => !protectedIds.has(String(item.sourceContentId)));
+    console.log(`Preserved ${protectedIds.size} manually paused, archived, or reviewed sources.`);
+  }
 
   if (args.verifyOnly) {
     const verification = await verifyImport(supabase, inputs);
@@ -318,8 +358,8 @@ async function main() {
   const placesToUpsert = placeRows.filter(row => newerOrEqual(row, placeExisting.get(row.source_content_id)));
   await upsertBatches(supabase, "tour_places", placesToUpsert);
 
-  const questExisting = await existingBySource(supabase, "quests", inputs.quests.map(item => String(item.sourceContentId)), "source_content_id,source_modified_time,published_at");
-  const questRows = inputs.quests.map(item => mapQuest(item, questExisting.get(String(item.sourceContentId))?.published_at));
+  const questExisting = await existingBySource(supabase, "quests", inputs.quests.map(item => String(item.sourceContentId)), "source_content_id,source_modified_time,published_at,quest_id,title,description,steps,template_id,quest_type,secondary_tags,classification_confidence");
+  const questRows = inputs.quests.map(item => questRowForRefresh(item, questExisting.get(String(item.sourceContentId)), args.weekly));
   const questsToUpsert = questRows.filter(row => newerOrEqual(row, questExisting.get(row.source_content_id)));
   await upsertBatches(supabase, "quests", questsToUpsert);
 
@@ -341,7 +381,7 @@ async function main() {
   if (!verification.ok) throw new Error("Post-import verification failed. No existing rows were deleted; fix the reported issue and rerun the idempotent import.");
 }
 
-main().catch(error => {
+if (process.argv[1] && import.meta.url === pathToFileURL(resolve(process.argv[1])).href) main().catch(error => {
   // Never print connection URLs, service-role keys, or full request objects.
   console.error(`Import failed: ${String(error?.message ?? error).replace(/eyJ[A-Za-z0-9._-]+/g, "[REDACTED]")}`);
   process.exitCode = 1;
