@@ -31,3 +31,10 @@ artifacts/tourapi-weekly/
 artifacts/tourapi-smoke/
 tmp/
 *.tsbuildinfo
+
+# Signing material: keep only in GitHub Secrets / a private backup, never in git.
+*.jks
+*.keystore
+*.p8
+*.p12
+*.mobileprovision
